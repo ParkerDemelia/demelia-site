@@ -1,7 +1,8 @@
 import sanitizeHtml from "sanitize-html"
 
-// The blog is the Substack feed — write on Substack and /blog (plus "Latest" on home) picks it up within the hour.
-// Each post is shown in full at /blog/<slug>. The feed only carries the latest 20 posts.
+// The blog is Substack — write there and /blog, /archive and the home page pick it up within the hour.
+// The post list comes from Substack's archive endpoint (every post; the RSS feed stops at the latest 20),
+// with the feed as a fallback. Each post is shown in full at /blog/<slug>.
 export const SUBSTACK = "https://demelia.substack.com"
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -13,7 +14,7 @@ export type Post = {
   date: string // yyyy-mm-dd
   teaser?: string
   cover?: string
-  html: string
+  html: string // empty in the list from the archive; getPost() fills it in
 }
 
 // "2026-10-10" → "Oct 2026"
@@ -67,10 +68,70 @@ function cleanPost(html: string) {
 }
 
 export async function getPost(slug: string) {
-  return (await getPosts()).find((p) => p.slug === slug)
+  const post = (await getPosts()).find((p) => p.slug === slug)
+  if (!post || post.html) return post
+  try {
+    const res = await fetch(`${SUBSTACK}/api/v1/posts/${encodeURIComponent(slug)}`, { next: { revalidate: 3600 } })
+    const body = res.ok ? ((await res.json()) as { body_html?: string }).body_html : undefined
+    if (body) return { ...post, html: cleanPost(body) }
+  } catch {}
+  // the feed carries the full text of the latest 20 posts
+  return (await fromFeed()).find((p) => p.slug === slug) ?? post
 }
 
 export async function getPosts(): Promise<Post[]> {
+  const all = await fromArchive()
+  return all.length ? all : fromFeed()
+}
+
+type ArchivePost = {
+  title?: string
+  slug?: string
+  canonical_url?: string
+  post_date?: string
+  subtitle?: string | null
+  description?: string | null
+  cover_image?: string | null
+  audience?: string
+}
+
+// Substack's archive endpoint (what demelia.substack.com/archive loads): 25 posts a page, then a cursor.
+// Not an official API, so anything unexpected returns [] and getPosts() falls back to the feed.
+async function fromArchive(): Promise<Post[]> {
+  try {
+    const found: ArchivePost[] = []
+    let cursor: string | undefined
+    for (let page = 0; page < 40; page++) {
+      const url = `${SUBSTACK}/api/v1/archive?sort=new&limit=25${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
+      const res = await fetch(url, { next: { revalidate: 3600 } })
+      if (!res.ok) return []
+      const data = (await res.json()) as { posts?: ArchivePost[]; nextCursor?: string }
+      if (!Array.isArray(data.posts)) return []
+      found.push(...data.posts)
+      cursor = data.nextCursor
+      if (!cursor || !data.posts.length) break
+    }
+    return found.flatMap((p): Post[] => {
+      if (!p.title || !p.slug || p.audience === "only_paid") return []
+      return [
+        {
+          slug: p.slug,
+          title: p.title,
+          href: `/blog/${p.slug}`,
+          substackUrl: p.canonical_url ?? `${SUBSTACK}/p/${p.slug}`,
+          date: p.post_date ? p.post_date.slice(0, 10) : "",
+          teaser: p.subtitle || p.description || undefined,
+          cover: p.cover_image ? thumb(p.cover_image) : undefined,
+          html: "",
+        },
+      ]
+    })
+  } catch {
+    return []
+  }
+}
+
+async function fromFeed(): Promise<Post[]> {
   try {
     const res = await fetch(`${SUBSTACK}/feed`, { next: { revalidate: 3600 } })
     if (!res.ok) return []

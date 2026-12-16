@@ -1,112 +1,98 @@
-import Link from "next/link"
-import { ArrowRight, ArrowUpRight } from "lucide-react"
-import { getWorkList } from "@/lib/resume"
-import { getCaseStudies, findCaseStudy } from "@/lib/work"
-import { screenshot } from "@/lib/screenshot"
-import { Ref, SectionLabel, host } from "@/components/ref"
-import { SiteHeader } from "@/components/site-header"
-import { SiteFooter } from "@/components/site-footer"
+import { getClients } from "@/lib/clients"
+import { Header } from "@/components/site/header"
+import { Footer } from "@/components/site/footer"
+import { PdMark } from "@/components/site/pd-mark"
+import { ContactForm } from "@/components/site/contact-form"
+import { Placeholder, SectionTitle } from "@/components/site/section-title"
 
 export const metadata = { title: "Work — Parker Demelia" }
 
-const button = "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors"
+// Client projects: content/clients/<name>.md (see content/clients/_README.md).
+// Case studies still live at /work/<slug> from content/work/.
+const SERVICES = [
+  { title: "Websites", note: "Design and build, from one-page menus to full booking sites." },
+  { title: "Upkeep", note: "Monthly updates, hosting and fixes so you never have to touch it." },
+  { title: "Photo + video", note: "Shoots for your site and socials." },
+]
 
-// Everything I've built — the business card points here. Home shows only the picks from content/about.md.
-// Client sites + projects: content/work.md (every section except Social Media, which lives on home)
-// Case studies: content/work/<slug>.md (see content/work/_template.md). A case study joins the entry with the
-// same website (its `link:`) or the same name, and that entry gets a "View project" button. Case studies that
-// match nothing show up under the side projects.
 export default function WorkPage() {
-  const [client, ...rest] = getWorkList().filter((s) => !/social/i.test(s.title) && s.items.length > 0)
-  const studies = getCaseStudies()
-  const used = new Set<string>()
-  const studyFor = (item: { name: string; link?: string }) => {
-    const s = findCaseStudy(item, studies)
-    if (s) used.add(s.slug)
-    return s
-  }
-
-  const clientItems = (client?.items ?? []).map((t) => ({ ...t, image: screenshot(t.name), study: studyFor(t) }))
-  const restSections = rest.map((s) => ({ ...s, items: s.items.map((t) => ({ ...t, study: studyFor(t) })) }))
-  const loose = studies.filter((s) => !used.has(s.slug))
+  const clients = getClients()
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="mx-auto max-w-2xl px-4 py-12 sm:py-16">
-        <SiteHeader active="work" />
-        <p className="mb-14 text-xl leading-relaxed text-foreground">
-          Websites and apps I&apos;ve built for clients, plus the side projects I make for fun.
-        </p>
+    <div className="site min-h-screen font-sans text-sm leading-[1.55]">
+      <Header active="Work" />
 
-        <div className="space-y-20">
-          {client && (
-            <section>
-              <SectionLabel>{client.title}</SectionLabel>
-              <ul className="space-y-16">
-                {clientItems.map((t) => (
-                  <li key={t.name}>
-                    {t.image && (
-                      <Ref href={t.study ? `/work/${encodeURIComponent(t.study.slug)}` : t.link} className="mb-5 block overflow-hidden rounded-xl bg-muted ring-1 ring-border">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={t.image} alt={t.name} loading="lazy" className="aspect-[8/5] w-full object-cover object-top transition-transform duration-500 hover:scale-[1.02]" />
-                      </Ref>
-                    )}
-                    <h2 className="text-2xl font-semibold tracking-tight text-foreground">{t.name}</h2>
-                    {t.desc && <p className="mt-2 text-muted-foreground">{t.desc}</p>}
-                    {host(t.link) && <p className="mt-1.5 font-mono text-[11px] text-muted-foreground/70">{host(t.link)}</p>}
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {t.study && (
-                        <Link href={`/work/${encodeURIComponent(t.study.slug)}`} className={`group ${button} bg-foreground text-background hover:bg-foreground/85`}>
-                          View project
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                        </Link>
-                      )}
-                      {t.link && (
-                        <Ref href={t.link} className={`group ${button} border border-border text-foreground hover:border-foreground/30 hover:bg-muted`}>
-                          Visit website
-                          <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                        </Ref>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {restSections.map((s, i) => {
-            const cards = [
-              ...s.items.map((c) => ({ title: c.name, note: c.desc, href: c.study ? `/work/${encodeURIComponent(c.study.slug)}` : c.link })),
-              // case studies that don't belong to any entry join the first section after client work
-              ...(i === 0 ? loose.map((c) => ({ title: c.title, note: c.summary, href: `/work/${encodeURIComponent(c.slug)}` })) : []),
-            ]
-            return (
-              <section key={s.title}>
-                <SectionLabel>{s.title}</SectionLabel>
-                <ul className="grid gap-3 sm:grid-cols-2">
-                  {cards.map((c) => (
-                    <li key={c.title}>
-                      <Ref href={c.href} className="group flex h-full items-start justify-between gap-3 rounded-xl border border-border p-4 transition-colors hover:border-foreground/30">
-                        <span>
-                          <span className="block font-medium text-foreground group-hover:text-primary transition-colors">{c.title}</span>
-                          {c.note && <span className="mt-1 block text-sm text-muted-foreground">{c.note}</span>}
-                        </span>
-                        {c.href?.startsWith("http") ? (
-                          <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
-                        ) : (
-                          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
-                        )}
-                      </Ref>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          })}
+      <main className="relative mx-auto max-w-[1120px] px-4 pb-20 pt-10 sm:px-10">
+        <div aria-hidden="true" className="pointer-events-none absolute right-10 top-6 hidden sm:block">
+          <PdMark width={200} opacity={0.06} />
         </div>
 
-        <SiteFooter />
+        <div className="relative">
+          <SectionTitle as="h1">Work</SectionTitle>
+          <p className="mt-2 max-w-[520px] text-[15px] text-quiet">
+            Websites, photo and video for small businesses. Built for owners who want something that looks good and is easy to keep up to date.
+          </p>
+        </div>
+
+        <section aria-label="Clients" className="relative mt-10 flex flex-col gap-4">
+          {clients.map((c) => (
+            <article key={c.slug} className="flex flex-wrap gap-6 rounded-xl border border-line bg-white p-4">
+              {c.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={c.image}
+                  alt={`${c.name} website`}
+                  loading="lazy"
+                  className="aspect-[16/10] min-w-0 flex-[1_1_360px] rounded-lg bg-wash object-cover object-top"
+                />
+              ) : (
+                <Placeholder label="Site screenshot" className="aspect-[16/10] min-w-0 flex-[1_1_360px] rounded-lg bg-wash" />
+              )}
+              <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 py-2 pr-2">
+                {c.location && <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.25em] text-quiet">{c.location}</p>}
+                <h2 className="m-0 text-xl font-semibold tracking-[-0.01em]">{c.name}</h2>
+                {c.summary && <p className="m-0 text-subtle">{c.summary}</p>}
+                {c.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 text-xs">
+                    {c.tags.map((t) => (
+                      <span key={t} className="rounded-md bg-tint px-2 py-0.5">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {c.url && (
+                  <a href={c.url} target="_blank" rel="noopener noreferrer" className="mt-auto text-[13px] text-quiet hover:text-ink">
+                    Visit site →
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section aria-labelledby="services" className="mt-16 border-t border-line pt-10">
+          <SectionTitle id="services">What I do</SectionTitle>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {SERVICES.map((s) => (
+              <div key={s.title} className="rounded-xl border border-line p-5">
+                <h3 className="m-0 text-[15px] font-semibold">{s.title}</h3>
+                <p className="mt-1.5 text-[13px] text-quiet">{s.note}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="hire" aria-labelledby="hire-title" className="mt-16 flex scroll-mt-6 flex-wrap gap-10 border-t border-line pt-10">
+          <div className="flex-[1_1_240px]">
+            <SectionTitle id="hire-title">Hire me</SectionTitle>
+            <p className="mt-2 text-quiet">Tell me what you&apos;re building. I&apos;ll get back to you within a couple of days.</p>
+          </div>
+          <ContactForm />
+        </section>
       </main>
+
+      <Footer />
     </div>
   )
 }

@@ -1,14 +1,11 @@
 ---
 title: Minot Country Store
 summary: What a month abroad can do for freelance work.
-date: 2026-04-19
-role: Solo developer
 stack:
   - Next.js
   - Postgres
   - Sanity
-link: https://example.com
-repo: https://github.com/parkerdemelia/example
+link: https://www.minotcountrystore.com/
 cover: /work/example/cover.png
 draft: true
 ---

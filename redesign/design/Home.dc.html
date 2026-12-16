@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parker Demelia, clean version</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#0a0a0a;text-decoration:none}a:hover{color:#525252}
+@media (max-width: 760px){
+.secnav{flex-basis:100% !important;max-width:none !important;padding:12px 0 !important;background:#fff;z-index:5;border-bottom:1px solid #e5e5e5;overflow-x:auto}
+.secnav ol{flex-direction:row !important;gap:20px !important;white-space:nowrap}
+}
+</style>
+</helmet>
+<div style="background: #ffffff; color: #0a0a0a; font-family: Geist, Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.55">
+
+<header style="max-width: 1120px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase"><dc-import name="Mark" w="{{ 22 }}" accent="{{ accent }}" hint-size="22px,20px"></dc-import>Parker Demelia</a>
+<nav aria-label="Primary" style="display: flex; gap: 24px; font-size: 14px; color: #525252"><a href="Work.dc.html">Work</a><a href="Archive.dc.html">Archive</a></nav>
+</header>
+
+<section id="top" style="max-width: 1120px; margin: 0 auto; padding: 8px 40px 0">
+<div style="position: relative; height: 520px; overflow: hidden; border-radius: 16px; background: #d9dfd3">
+<img src="/_blob/00360e16a1921cccff6da7500855fce5" alt="Parker standing in a sunny backyard in Maine" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 60%; background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0))"></div>
+<h1 style="margin: 0; position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; font-size: 96px; font-weight: 700; line-height: 1; letter-spacing: 0.3em; padding-left: 0.3em; color: #ffffff">PARKER</h1>
+<p style="position: absolute; left: 0; right: 0; bottom: 28px; margin: 0; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: 0.3em; padding-left: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.85)">Writer · Developer · Wanderer</p>
+</div>
+</section>
+
+<div style="max-width: 1120px; margin: 0 auto; padding: 0 40px; display: flex; flex-wrap: wrap; gap: 48px">
+
+<nav aria-label="Sections" class="secnav" style="flex: 1 1 160px; max-width: 170px; padding-top: 64px; position: sticky; top: 0; align-self: flex-start">
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase">
+<sc-for list="{{ navItems }}" as="item" hint-placeholder-count="6">
+<li>
+<sc-if value="{{ item.active }}" hint-placeholder-val="{{ false }}"><a href="{{ item.href }}" onClick="{{ item.pick }}" aria-current="true" style="display: flex; align-items: center; gap: 8px; color: #0a0a0a; font-weight: 700"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{accent}}"></span>{{ item.label }}</a></sc-if>
+<sc-if value="{{ item.idle }}" hint-placeholder-val="{{ true }}"><a href="{{ item.href }}" onClick="{{ item.pick }}" style="display: flex; align-items: center; gap: 8px; color: #a3a3a3; font-weight: 500"><span style="width: 6px; height: 6px"></span>{{ item.label }}</a></sc-if>
+</li>
+</sc-for>
+</ol>
+</nav>
+
+<main style="flex: 999 1 600px; min-width: 0">
+
+<section id="about" style="padding: 64px 0 48px">
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; padding: 24px; border: 1px solid #e5e5e5; border-radius: 12px">
+<img src="/_blob/6029239a34e84c4ca4053fed7f52487f" alt="Parker working on his laptop in a café" style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none">
+<div style="flex: 1 1 320px; min-width: 0">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase">About</h2>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: #262626">Software engineer, content creator and professional side-quester. [The rest of your blurb: what you make, where you're headed next.]<br><br><br></p>
+</div>
+</div>
+</section>
+
+<section id="backpacking" style="padding: 48px 0; border-top: 1px solid #e5e5e5">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase">Backpacking 2026</h2>
+<p style="margin: 8px 0 0; color: #737373">Colombia, Guatemala, El Salvador, Puerto Rico, Costa Rica · Jan to Jul</p>
+
+<div style="margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 360px; border: 1px solid #e5e5e5; border-radius: 12px">
+<div style="padding: 14px 18px"><div style="font-size: 12px; color: #737373">Countries</div><div style="font-size: 20px; font-weight: 600">5</div></div>
+<div style="padding: 14px 18px; border-left: 1px solid #e5e5e5"><div style="font-size: 12px; color: #737373">Months</div><div style="font-size: 20px; font-weight: 600">~6</div></div>
+</div>
+
+<div style="margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<figure style="margin: 0; position: relative"><div data-picture-slot="" style="aspect-ratio: 1 / 1; border-radius: 12px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #737373">Trip photo</div><figcaption style="position: absolute; left: 10px; bottom: 10px; padding: 3px 8px; border-radius: 999px; background: #fff; font-size: 11px; font-weight: 500">Colombia</figcaption></figure>
+<figure style="margin: 0; position: relative"><div data-picture-slot="" style="aspect-ratio: 1 / 1; border-radius: 12px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #737373">Trip photo</div><figcaption style="position: absolute; left: 10px; bottom: 10px; padding: 3px 8px; border-radius: 999px; background: #fff; font-size: 11px; font-weight: 500">Antigua, Guatemala</figcaption></figure>
+<figure style="margin: 0; position: relative"><div data-picture-slot="" style="aspect-ratio: 1 / 1; border-radius: 12px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #737373">Trip photo</div><figcaption style="position: absolute; left: 10px; bottom: 10px; padding: 3px 8px; border-radius: 999px; background: #fff; font-size: 11px; font-weight: 500">El Salvador</figcaption></figure>
+</div>
+
+<ul style="list-style: none; margin: 16px 0 0; padding: 0; font-size: 14px">
+<li><a href="#blog" style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #f0f0f0"><span>[Trip post title]</span><span style="color: #a3a3a3">Post</span></a></li>
+<li><a href="#blog" style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #f0f0f0"><span>[Trip video title]</span><span style="color: #a3a3a3">Video</span></a></li>
+</ul>
+</section>
+
+<section id="work" style="padding: 48px 0; border-top: 1px solid #e5e5e5; position: relative; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; right: 0; top: 24px"><dc-import name="Mark" w="{{ 200 }}" fade="{{ 0.06 }}" accent="{{ accent }}" hint-size="200px,178px"></dc-import></div>
+<div style="position: relative">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase">Freelance</h2>
+<p style="margin: 8px 0 0; color: #737373">Websites, photo and video for small businesses.</p>
+</div>
+
+<div style="position: relative; margin-top: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<article><div data-picture-slot="contain" style="aspect-ratio: 16 / 10; border-radius: 12px; border: 1px solid #e5e5e5; background: #fafafa; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #737373">Site screenshot</div><h3 style="margin: 10px 0 0; font-size: 14px; font-weight: 600">Hotel Terra Maya</h3><p style="margin: 2px 0 0; font-size: 13px; color: #737373">Hotel · Antigua, Guatemala</p></article>
+<article><div data-picture-slot="contain" style="aspect-ratio: 16 / 10; border-radius: 12px; border: 1px solid #e5e5e5; background: #fafafa; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #737373">Site screenshot</div><h3 style="margin: 10px 0 0; font-size: 14px; font-weight: 600">3 Hermanos</h3><p style="margin: 2px 0 0; font-size: 13px; color: #737373">Tours + shuttles · Antigua, Guatemala</p></article>
+<article><div data-picture-slot="contain" style="aspect-ratio: 16 / 10; border-radius: 12px; border: 1px solid #e5e5e5; background: #fafafa; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #737373">Site screenshot</div><h3 style="margin: 10px 0 0; font-size: 14px; font-weight: 600">Kathy's Diner</h3><p style="margin: 2px 0 0; font-size: 13px; color: #737373">Diner · Maine</p></article>
+</div>
+
+<div style="position: relative; margin-top: 24px; display: flex; flex-wrap: wrap; border: 1px solid #e5e5e5; border-radius: 12px; overflow: hidden; background: #fff">
+<img src="/_blob/571b29baa89b24e71b1ee65eef9593f7" alt="Parker photographing a historic house" style="flex: 1 1 260px; max-width: 320px; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 70%; display: block; flex-grow: 1">
+<div style="flex: 2 1 300px; padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 16px">
+<div><h3 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase">Hire me</h3><p style="margin: 8px 0 0; font-size: 15px; color: #525252">Need a site, upkeep, or photo and video? Let's talk.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><a href="Work.dc.html" style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-radius: 8px; border: 1px solid #e5e5e5; font-size: 13px; font-weight: 500">See all work</a><a href="Work.dc.html#hire" style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-radius: 8px; background: #0a0a0a; color: #fff; font-size: 13px; font-weight: 500">Get in touch</a></div>
+</div>
+</div>
+</section>
+
+<section id="podcast" style="padding: 48px 0; border-top: 1px solid #e5e5e5">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase">Podcast</h2>
+<a href="https://audio.parkerdemelia.com" style="font-size: 13px; color: #737373">audio.parkerdemelia.com →</a>
+</div>
+<p style="margin: 8px 0 0; color: #737373">Recorded on the road.</p>
+
+<div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 20px; border: 1px solid #e5e5e5; border-radius: 12px">
+<button type="button" aria-label="Play latest episode" style="width: 48px; height: 48px; flex: none; border-radius: 50%; background: #0a0a0a; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#fff"><polygon points="8,5 20,12 8,19"></polygon></svg></button>
+<div style="flex: 1 1 300px; min-width: 0">
+<p style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: #737373">Latest · [date]</p>
+<p style="margin: 4px 0 0; font-size: 15px; font-weight: 600">[Episode title]</p>
+<div style="margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: #737373"><span>0:00</span><div style="flex: 1; height: 4px; border-radius: 999px; background: #f0f0f0"><div style="width: 0%; height: 4px; border-radius: 999px; background: #0a0a0a"></div></div><span>[length]</span></div>
+</div>
+</div>
+
+<ul style="list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px">
+<li><a href="https://audio.parkerdemelia.com" style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #f0f0f0"><span>[Episode title]</span><span style="color: #a3a3a3">[date]</span></a></li>
+<li><a href="https://audio.parkerdemelia.com" style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #f0f0f0"><span>[Episode title]</span><span style="color: #a3a3a3">[date]</span></a></li>
+</ul>
+</section>
+
+<section id="journe" style="border-top: 1px solid #e5e5e5; padding: 48px 0">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase">JOURNE</h2>
+<p style="margin: 8px 0 0; color: #737373">1997 Ford E-350 Club Wagon · van build since July 2026</p>
+
+<div style="margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h3 style="margin: 0; font-size: 13px; font-weight: 500; color: #737373">Build progress</h3><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.02em">43%</span></div>
+<div style="margin-top: 12px; height: 6px; border-radius: 999px; background: #f0f0f0"><div style="width: 43%; height: 6px; border-radius: 999px; background: #0a0a0a"></div></div>
+<ul style="list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+<li style="display: flex; align-items: center; gap: 8px; color: #a3a3a3"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; background: #0a0a0a"></span><s>200W solar + house battery</s></li>
+<li style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; border: 1px solid #a3a3a3"></span>Rear bed platform</li>
+<li style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; border: 1px solid #a3a3a3"></span>Water tank + pump</li>
+</ul>
+</div>
+<div style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h3 style="margin: 0; font-size: 13px; font-weight: 500; color: #737373">Spent so far</h3><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.02em">$[total]</span></div>
+<div style="margin-top: 12px; display: flex; height: 6px; gap: 3px"><div style="flex: 5; border-radius: 999px; background: #0a0a0a"></div><div style="flex: 2; border-radius: 999px; background: #737373"></div><div style="flex: 2; border-radius: 999px; background: #d4d4d4"></div></div>
+<dl style="margin: 16px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; font-size: 13px">
+<dt>Van</dt><dd style="margin: 0">$2,000</dd>
+<dt>Mechanical</dt><dd style="margin: 0; color: #a3a3a3">$[amount]</dd>
+<dt>Build + electrical</dt><dd style="margin: 0; color: #a3a3a3">$[amount]</dd>
+</dl>
+</div>
+</div>
+
+<div style="margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="aspect-ratio: 16 / 10; border-radius: 12px; border: 1px solid #e5e5e5; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: #737373"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#0a0a0a"><polygon points="7,4 20,12 7,20"></polygon></svg>Video</div>
+<div data-picture-slot="" style="aspect-ratio: 16 / 10; border-radius: 12px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #737373">Van photo</div>
+<div data-picture-slot="" style="aspect-ratio: 16 / 10; border-radius: 12px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #737373">Van photo</div>
+</div>
+</section>
+
+<section id="blog" style="padding: 48px 0 64px; border-top: 1px solid #e5e5e5">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase">Writing</h2>
+<a href="Archive.dc.html" style="font-size: 13px; color: #737373">Full archive →</a>
+</div>
+<ul style="list-style: none; margin: 16px 0 0; padding: 0; font-size: 15px">
+<li><a href="#blog" style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #f0f0f0"><span style="font-weight: 500">truly living</span><span style="font-size: 12px; color: #a3a3a3">Substack</span></a></li>
+<li><a href="#blog" style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #f0f0f0"><span style="font-weight: 500">to the girl in seat 4B</span><span style="font-size: 12px; color: #a3a3a3">Substack</span></a></li>
+<li><a href="#blog" style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #f0f0f0"><span style="font-weight: 500">i paid a toll</span><span style="font-size: 12px; color: #a3a3a3">Substack</span></a></li>
+<li><a href="#blog" style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #f0f0f0"><span style="font-weight: 500">[Site post title]</span><span style="font-size: 12px; color: #a3a3a3">Site</span></a></li>
+</ul>
+<form style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; max-width: 440px">
+<label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: #525252">Get new essays by email<input type="email" placeholder="you@email.com" style="height: 36px; border-radius: 8px; border: 1px solid #e5e5e5; padding: 0 10px; font: inherit; font-size: 14px"></label>
+<button type="button" style="height: 36px; padding: 0 14px; border-radius: 8px; background: #0a0a0a; color: #fff; border: 0; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Subscribe</button>
+</form>
+</section>
+
+</main>
+</div>
+
+<aside aria-label="In search of" style="max-width: 1120px; margin: 0 auto; padding: 0 40px 56px">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; padding: 28px 24px; border: 1px dashed #d4d4d4; border-radius: 12px; text-align: center">
+<span style="padding: 3px 10px; border-radius: 999px; background: #0a0a0a; color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.25em">ISO</span>
+<p style="margin: 0; font-size: 14px; color: #525252">creative writers, artists, travelers, side-questers, and anyone with a good story to swap<span style="color: {{accent}}">.</span> <a href="mailto:parker.demelia@gmail.com" style="color: #0a0a0a; font-weight: 500; border-bottom: 1px solid #0a0a0a">Say hi</a></p>
+</div>
+</aside>
+
+<footer style="border-top: 1px solid #e5e5e5">
+<div style="max-width: 1120px; margin: 0 auto; padding: 28px 40px; display: flex; flex-wrap: wrap; gap: 20px 32px; justify-content: space-between; align-items: flex-start; font-size: 13px; color: #737373">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #0a0a0a">Parker Demelia</span>
+</div>
+<nav aria-label="Site" style="display: flex; flex-direction: column; gap: 8px"><a href="Work.dc.html" style="color: #737373">Work</a><a href="Archive.dc.html" style="color: #737373">Archive</a><a href="https://audio.parkerdemelia.com" style="color: #737373">Podcast</a></nav>
+<nav aria-label="Social" style="display: flex; flex-direction: column; gap: 8px"><a href="#" style="color: #737373">Instagram</a><a href="#" style="color: #737373">YouTube</a><a href="#" style="color: #737373">TikTok</a></nav>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C7861A","options":["#C7861A","#0a0a0a","#E0A33A"]},"$preview":{"width":1440,"height":4050}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { active: 'about' };
+this.sections = [['about','About'],['backpacking','Backpacking'],['work','Freelance'],['podcast','Podcast'],['journe','JOURNE'],['blog','Writing']];
+this.onScroll = () => {
+let current = this.sections[0][0];
+const line = window.innerHeight * 0.35;
+for (const [id] of this.sections) {
+const el = document.getElementById(id);
+if (el && el.getBoundingClientRect().top <= line) current = id;
+}
+if (current !== this.state.active) this.setState({ active: current });
+};
+}
+componentDidMount() {
+window.addEventListener('scroll', this.onScroll, true);
+window.addEventListener('resize', this.onScroll);
+this.onScroll();
+}
+componentWillUnmount() {
+window.removeEventListener('scroll', this.onScroll, true);
+window.removeEventListener('resize', this.onScroll);
+}
+renderVals() {
+const active = this.state.active;
+return {
+accent: this.props.accent ?? '#C7861A',
+navItems: this.sections.map(([id, label]) => ({
+href: '#' + id, label, active: id === active, idle: id !== active,
+pick: () => this.setState({ active: id })
+}))
+};
+}
+}
+</script>
+</body>
+</html>

@@ -24,10 +24,9 @@ const letters = (s: string) => s.toLowerCase().replace(/&[^;\s]+;|[^a-z0-9]/g, "
 
 // A Substack post in full, in the site's own type. Styles for the post HTML: .post-body in app/globals.css
 export default async function PostPage({ params }: { params: { slug: string } }) {
-  const posts = await getPosts()
+  const [posts, post] = await Promise.all([getPosts(), getPost(params.slug)])
   const i = posts.findIndex((p) => p.slug === params.slug)
-  if (i === -1) notFound()
-  const post = posts[i]
+  if (i === -1 || !post) notFound()
   // "next" = the next one back in time, the way you'd keep reading down the blog
   const next = posts[i + 1]
 
