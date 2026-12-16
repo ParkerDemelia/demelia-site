@@ -59,4 +59,5 @@ this trip helped me find everything i'd need to change before this can become a 
 
 %%camera roll
 van.jpg|the van
+panel.jpeg|the build
 %%

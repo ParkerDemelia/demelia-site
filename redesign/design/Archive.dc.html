@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parker Demelia, archive</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#0a0a0a;text-decoration:none}a:hover{color:#525252}
+</style>
+</helmet>
+<div style="background: #ffffff; color: #0a0a0a; font-family: Geist, Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.55">
+
+<header style="max-width: 1120px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center">
+<a href="Shadcn.dc.html" style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase"><dc-import name="Mark" w="{{ 22 }}" accent="{{ accent }}" hint-size="22px,20px"></dc-import>Parker Demelia</a>
+<nav aria-label="Primary" style="display: flex; gap: 24px; font-size: 14px; color: #525252"><a href="Work.dc.html">Work</a><a href="Archive.dc.html" aria-current="page" style="color: #0a0a0a; font-weight: 500">Archive</a></nav>
+</header>
+
+<main style="max-width: 760px; margin: 0 auto; padding: 40px 40px 64px">
+<h1 style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase">Archive</h1>
+<p style="margin: 8px 0 0; font-size: 15px; color: #737373">Everything I've made: essays, videos, episodes and van updates, newest first.</p>
+
+<div role="group" aria-label="Filter by type" style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+<sc-if value="{{ f.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ f.pick }}" aria-pressed="true" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #0a0a0a; background: #0a0a0a; color: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">{{ f.label }} <span style="opacity: 0.6">{{ f.count }}</span></button></sc-if>
+<sc-if value="{{ f.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ f.pick }}" aria-pressed="false" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #e5e5e5; background: #fff; color: #525252; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">{{ f.label }} <span style="color: #a3a3a3">{{ f.count }}</span></button></sc-if>
+</sc-for>
+</div>
+
+<ul style="list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid #e5e5e5">
+<sc-for list="{{ items }}" as="item" hint-placeholder-count="8">
+<li><a href="{{ item.href }}" style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #f0f0f0"><span style="font-size: 15px; font-weight: 500">{{ item.title }}</span><span style="flex: none; padding: 2px 8px; border-radius: 6px; background: #f5f5f5; font-size: 12px; color: #525252">{{ item.type }}</span></a></li>
+</sc-for>
+</ul>
+
+<form style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; padding: 24px; border-radius: 12px; background: #fafafa; border: 1px solid #e5e5e5">
+<label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: #525252">Get new essays by email<input type="email" placeholder="you@email.com" style="height: 36px; border-radius: 8px; border: 1px solid #e5e5e5; background: #fff; padding: 0 10px; font: inherit; font-size: 14px"></label>
+<button type="button" style="height: 36px; padding: 0 14px; border-radius: 8px; background: #0a0a0a; color: #fff; border: 0; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Subscribe</button>
+</form>
+</main>
+
+<footer style="border-top: 1px solid #e5e5e5">
+<div style="max-width: 1120px; margin: 0 auto; padding: 28px 40px; display: flex; flex-wrap: wrap; gap: 20px 32px; justify-content: space-between; align-items: flex-start; font-size: 13px; color: #737373">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #0a0a0a">Parker Demelia</span>
+<nav aria-label="Site" style="display: flex; flex-direction: column; gap: 8px"><a href="Work.dc.html" style="color: #737373">Work</a><a href="Archive.dc.html" style="color: #737373">Archive</a><a href="https://audio.parkerdemelia.com" style="color: #737373">Podcast</a></nav>
+<nav aria-label="Social" style="display: flex; flex-direction: column; gap: 8px"><a href="#" style="color: #737373">Instagram</a><a href="#" style="color: #737373">YouTube</a><a href="#" style="color: #737373">TikTok</a></nav>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C7861A","options":["#C7861A","#0a0a0a","#E0A33A"]},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { filter: 'All' };
+this.all = [
+{ title: 'the forks that fall', type: 'Essay', href: 'https://demelia.substack.com' },
+{ title: 'truly living', type: 'Essay', href: 'https://demelia.substack.com' },
+{ title: 'to the girl in seat 4B', type: 'Essay', href: 'https://demelia.substack.com' },
+{ title: 'i paid a toll', type: 'Essay', href: 'https://demelia.substack.com' },
+{ title: 'breaking the norm', type: 'Essay', href: 'https://demelia.substack.com' },
+{ title: "Gone Campin' to Errol, New Hampshire", type: 'Video', href: '#' },
+{ title: 'christmas came a little late this year...', type: 'Video', href: '#' },
+{ title: "what's our most fun memory together?", type: 'Video', href: '#' },
+{ title: 'we backpacked through the white mountains.', type: 'Video', href: '#' },
+{ title: 'to take the first steps', type: 'Video', href: '#' },
+{ title: '[Episode title]', type: 'Podcast', href: 'https://audio.parkerdemelia.com' },
+{ title: '[Van build update]', type: 'JOURNE', href: '#' }
+];
+}
+renderVals() {
+const tabs = [['All', null], ['Essays', 'Essay'], ['Videos', 'Video'], ['Podcast', 'Podcast'], ['JOURNE', 'JOURNE']];
+const active = this.state.filter;
+const type = (tabs.find(t => t[0] === active) || tabs[0])[1];
+return {
+accent: this.props.accent ?? '#C7861A',
+filters: tabs.map(([label, t]) => ({
+label, on: label === active, off: label !== active,
+count: t ? this.all.filter(i => i.type === t).length : this.all.length,
+pick: () => this.setState({ filter: label })
+})),
+items: type ? this.all.filter(i => i.type === type) : this.all
+};
+}
+}
+</script>
+</body>
+</html>

@@ -61,14 +61,18 @@ export function resolveMedia(ref: string, index: string[] = listVaultMedia()): s
 // A numeric alias (Obsidian's ![[x.png|300]] sizing) is dropped.
 export function rewriteEmbeds(md: string): string {
   const index = listVaultMedia()
-  const img = (alt: string, ref: string) => {
+  // an Obsidian size (|400 or |400x300) rides along as a #w=400 fragment; renderers may read it, browsers ignore it
+  const img = (alt: string, ref: string, width?: string) => {
     const url = resolveMedia(ref, index)
-    return url ? `![${alt}](<${url}>)` : ""
+    return url ? `![${alt}](<${url}${width ? `#w=${width}` : ""}>)` : ""
   }
   return md
-    .replace(/!\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (_, ref: string, alias = "") =>
-      img(/^\d+(x\d+)?$/.test(alias.trim()) ? "" : alias.trim(), ref.trim())
-    )
+    .replace(/!\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (_, ref: string, alias = "") => {
+      const parts = alias.split("|").map((p: string) => p.trim())
+      const size = parts.findIndex((p: string) => /^\d+(x\d+)?$/.test(p))
+      const width = size >= 0 ? parts.splice(size, 1)[0].split("x")[0] : undefined
+      return img(parts.filter(Boolean).join(" | "), ref.trim(), width)
+    })
     .replace(/!\[([^\]]*)\]\(<?([^)>]+?)>?\)/g, (all, alt: string, ref: string) =>
       /^(https?:)?\/\//.test(ref) || ref.startsWith("/") ? all : img(alt, ref.trim())
     )
