@@ -123,24 +123,10 @@ export default async function HomePage() {
           {trip && (
             <section id="backpacking" className={section}>
               <SectionTitle>{trip.title}</SectionTitle>
-              <p className={sub}>
-                {trip.countries.join(", ")}
-                {trip.when && ` · ${trip.when}`}
-              </p>
-
-              <div className="mt-6 grid max-w-[360px] grid-cols-2 rounded-xl border border-line">
-                <div className="px-[18px] py-3.5">
-                  <div className="text-xs text-quiet">Countries</div>
-                  <div className="text-xl font-semibold">{trip.countries.length}</div>
-                </div>
-                <div className="border-l border-line px-[18px] py-3.5">
-                  <div className="text-xs text-quiet">Months</div>
-                  <div className="text-xl font-semibold">{trip.months ?? "—"}</div>
-                </div>
-              </div>
+              <p className={sub}>{trip.countries.join(", ")}</p>
 
               {trip.photos.length > 0 && (
-                <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+                <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
                   {trip.photos.map((p) => (
                     <figure key={p.place} className="relative m-0">
                       {p.src ? (

@@ -9,8 +9,6 @@ const PATH = join(process.cwd(), "content", "backpacking.md")
 export type Backpacking = {
   title: string
   countries: string[]
-  when?: string
-  months?: string
   photos: { src?: string; place: string }[]
   posts: { title: string; href: string; kind: string }[]
 }
@@ -22,8 +20,6 @@ export function getBackpacking(): Backpacking | null {
   return {
     title: String(data.title ?? "Backpacking"),
     countries: list<string>(data.countries).map(String),
-    when: data.when ? String(data.when) : undefined,
-    months: data.months != null ? String(data.months) : undefined,
     photos: list<{ src?: string; place?: string }>(data.photos).map((p) => ({
       src: p.src ? (resolveMedia(String(p.src)) ?? undefined) : undefined,
       place: String(p.place ?? ""),
