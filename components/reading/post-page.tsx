@@ -38,7 +38,7 @@ type Neighbours = Awaited<ReturnType<typeof neighbours>>
 export function PostPage({ post, back, older, newer }: { post: PublicPost; back: { href: string; label: string } } & Neighbours) {
   return (
     <div className="site min-h-screen bg-white font-sans text-sm leading-[1.55]">
-      <Header active={post.kind === "fiction" ? "Shelf" : "Journal"} />
+      <Header active="Journal" />
 
       <main className="mx-auto max-w-[760px] px-4 pb-16 pt-8 sm:px-10">
         <ReadingArticle title={post.title} subtitle={post.subtitle} bodyHtml={post.bodyHtml} date={post.publishedAt} tags={postTags(post)} />

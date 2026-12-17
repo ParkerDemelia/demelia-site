@@ -24,6 +24,11 @@ const nextConfig = {
       { source: "/blog", destination: "/journal", permanent: true },
       { source: "/blog/a-foot-in-the-door", destination: "/shelf/a-foot-in-the-door", permanent: true },
       { source: "/blog/:slug", destination: "/journal/:slug", permanent: true },
+      // the shelf is part of the journal page now (Dec 2026); stories stay at /shelf/<slug>
+      { source: "/shelf", destination: "/journal#shelf", permanent: false },
+      // episodes are uploaded in /admin/episodes now (Dec 2026)
+      { source: "/audio/upload", destination: "https://www.parkerdemelia.com/admin/episodes", permanent: false },
+      { source: "/upload", has: [{ type: "host", value: "audio.parkerdemelia.com" }], destination: "https://www.parkerdemelia.com/admin/episodes", permanent: false },
     ]
   },
   // audio.parkerdemelia.com serves /audio (add the domain to this Vercel project to turn it on)
@@ -33,7 +38,6 @@ const nextConfig = {
       beforeFiles: [
         { source: "/", has: host, destination: "/audio" },
         { source: "/feed.xml", has: host, destination: "/audio/feed.xml" },
-        { source: "/upload", has: host, destination: "/audio/upload" },
       ],
     }
   },

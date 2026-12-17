@@ -3,7 +3,7 @@ import { issueSignedToken } from "@vercel/blob"
 import { NextResponse } from "next/server"
 
 // Images for posts go straight from the browser to Vercel Blob under images/ (same signing as
-// /api/audio/upload). Middleware has already checked the admin session. No upload-finished callback:
+// /api/admin/episodes/upload). Middleware has already checked the admin session. No upload-finished callback:
 // Blob would call it without the session cookie, and the editor inserts the image itself.
 const MAX = 25 * 1024 ** 2
 

@@ -17,7 +17,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: 
 
 // Newest episode sits in the big player; tapping one in the list swaps it in and plays.
 // When an episode ends, the next (older) one starts.
-export function AudioPlayer({ episodes }: { episodes: Episode[] }) {
+export function AudioPlayer({ episodes, single = false }: { episodes: Episode[]; single?: boolean }) {
   const audio = useRef<HTMLAudioElement>(null)
   const [current, setCurrent] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -67,7 +67,7 @@ export function AudioPlayer({ episodes }: { episodes: Episode[] }) {
           onEnded={() => current + 1 < episodes.length && pick(current + 1)}
         />
         <p className="text-center text-xs uppercase tracking-widest text-neutral-500">
-          {current === 0 ? "Latest" : "Episode"} · {day(ep.date)}
+          {current === 0 && !single ? "Latest" : "Episode"} · {day(ep.date)}
         </p>
         <h2 className="mt-2 text-center text-2xl font-semibold tracking-tight">{ep.title}</h2>
 
@@ -97,6 +97,13 @@ export function AudioPlayer({ episodes }: { episodes: Episode[] }) {
           />
           <span className="w-12">{fmt(duration)}</span>
         </div>
+        {!single && ep.slug && (ep.notes || ep.takeaways || ep.transcript) && (
+          <p className="mt-6 text-center text-xs">
+            <a href={`/audio/${ep.slug}`} className="text-neutral-500 underline-offset-4 hover:text-neutral-900 hover:underline">
+              Show notes{ep.transcript ? " & transcript" : ""} →
+            </a>
+          </p>
+        )}
       </Card>
 
       {episodes.length > 1 && (

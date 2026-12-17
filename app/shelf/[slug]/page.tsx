@@ -17,5 +17,5 @@ export default async function ShelfStory({ params }: { params: { slug: string } 
     if (other) permanentRedirect(postHref(other))
     notFound()
   }
-  return <PostPage post={post} back={{ href: "/shelf", label: "Back to the shelf" }} {...await postNeighbours(post)} />
+  return <PostPage post={post} back={{ href: "/journal#shelf", label: "Back to the shelf" }} {...await postNeighbours(post)} />
 }

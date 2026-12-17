@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic"
 const SECTIONS: { name: string; note: string; phase?: number; href?: string }[] = [
   { name: "Posts", note: "Journal and shelf: write, edit, publish.", href: "/admin/posts" },
   { name: "Email", note: "Write to the list and send through Resend.", href: "/admin/emails" },
-  { name: "Episodes", note: "Upload and edit podcast episodes.", phase: 6 },
-  { name: "Pages", note: "Edit page copy.", phase: 7 },
+  { name: "Episodes", note: "Upload episodes; show notes, takeaways, transcripts.", href: "/admin/episodes" },
+  { name: "Pages", note: "Edit page copy (the markdown in content/).", href: "/admin/pages" },
 ]
 
 async function counts() {

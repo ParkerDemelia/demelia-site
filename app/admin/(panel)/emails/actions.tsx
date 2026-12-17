@@ -6,18 +6,18 @@ import { Button } from "@/components/audio/ui"
 
 type PostOption = { id: number; title: string; kind: string }
 
-// "New email" (blank) or "From a post" (title, opening and full text filled in)
+// "Weekly email" (a note, this week's episode with takeaways, new writing), "Blank email", or one post
 export function NewEmail({ posts }: { posts: PostOption[] }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [postId, setPostId] = useState("")
 
-  async function create(fromPost?: number) {
+  async function create(body: Record<string, unknown> = {}) {
     setBusy(true)
     const res = await fetch("/api/admin/emails", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(fromPost ? { postId: fromPost } : {}),
+      body: JSON.stringify(body),
     })
     const { id } = await res.json()
     router.push(`/admin/emails/${id}`)
@@ -40,13 +40,16 @@ export function NewEmail({ posts }: { posts: PostOption[] }) {
               </option>
             ))}
           </select>
-          <Button variant="outline" size="sm" disabled={busy || !postId} onClick={() => create(Number(postId))}>
+          <Button variant="outline" size="sm" disabled={busy || !postId} onClick={() => create({ postId: Number(postId) })}>
             Email this post
           </Button>
         </>
       )}
-      <Button size="sm" disabled={busy} onClick={() => create()}>
-        New email
+      <Button variant="outline" size="sm" disabled={busy} onClick={() => create()}>
+        Blank email
+      </Button>
+      <Button size="sm" disabled={busy} onClick={() => create({ weekly: true })}>
+        Weekly email
       </Button>
     </div>
   )
