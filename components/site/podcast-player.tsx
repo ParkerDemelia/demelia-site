@@ -13,7 +13,7 @@ const clock = (s: number) => {
   return h ? `${h}:${m.toString().padStart(2, "0")}:${sec}` : `${m}:${sec}`
 }
 
-// The latest episode, playable in place. Click or drag the bar to seek.
+// The latest episode, playable in place. Click or drag the bar (or its handle) to seek; ←/→ jump 15s.
 export function PodcastPlayer({ title, date, src }: { title: string; date: string; src: string }) {
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -78,9 +78,17 @@ export function PodcastPlayer({ title, date, src }: { title: string; date: strin
               if (e.key === "ArrowRight") a.currentTime += 15
               if (e.key === "ArrowLeft") a.currentTime -= 15
             }}
-            className="relative h-1 flex-1 cursor-pointer rounded-full bg-hairline py-1.5 [background-clip:content-box]"
+            // a tall, invisible hit area around a 4px track; touch-none so dragging on a phone seeks instead of scrolling
+            className="group/seek relative flex h-5 flex-1 cursor-pointer touch-none items-center outline-none"
           >
-            <div className="absolute inset-y-1.5 left-0 rounded-full bg-ink" style={{ width: `${pct}%` }} />
+            <div className="relative h-1 w-full rounded-full bg-hairline">
+              <div className="absolute inset-y-0 left-0 rounded-full bg-ink" style={{ width: `${pct}%` }} />
+            </div>
+            <div
+              aria-hidden="true"
+              className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink shadow-[0_0_0_3px_white] transition-transform group-hover/seek:scale-125 group-focus-visible/seek:scale-125"
+              style={{ left: `${pct}%` }}
+            />
           </div>
           <span>{clock(length)}</span>
         </div>
