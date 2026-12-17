@@ -3,7 +3,8 @@ import sanitizeHtml from "sanitize-html"
 import { and, eq, ne } from "drizzle-orm"
 import { db, posts, type PostKind, type PostStatus } from "@/lib/db"
 
-export const SITE_URL = "https://parkerdemelia.com"
+// The address the site is served from (Vercel redirects the bare domain here)
+export const SITE_URL = "https://www.parkerdemelia.com"
 export const KINDS: PostKind[] = ["journal", "fiction"]
 export const STATUSES: PostStatus[] = ["draft", "scheduled", "published", "unlisted", "private"]
 export const KIND_LABEL: Record<PostKind, string> = { journal: "Journal", fiction: "Shelf" }

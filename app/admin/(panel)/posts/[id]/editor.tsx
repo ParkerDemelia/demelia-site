@@ -24,7 +24,7 @@ type Post = {
   substackUrl: string | null
 }
 
-const SITE = "https://parkerdemelia.com"
+const SITE = "https://www.parkerdemelia.com"
 const STATUSES: { value: PostStatus; label: string; hint: string }[] = [
   { value: "draft", label: "Draft", hint: "Only here in the admin." },
   { value: "scheduled", label: "Scheduled", hint: "Goes live on the date below." },
