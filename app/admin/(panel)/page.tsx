@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { count } from "drizzle-orm"
 import { Card } from "@/components/audio/ui"
 import { db, emails, episodes, posts } from "@/lib/db"
@@ -5,8 +6,8 @@ import { db, emails, episodes, posts } from "@/lib/db"
 export const dynamic = "force-dynamic"
 
 // The admin home. Each section fills in as its phase lands (docs/admin-plan.md).
-const SECTIONS = [
-  { name: "Posts", note: "Journal and shelf: write, edit, publish.", phase: 2 },
+const SECTIONS: { name: string; note: string; phase?: number; href?: string }[] = [
+  { name: "Posts", note: "Journal and shelf: write, edit, publish.", href: "/admin/posts" },
   { name: "Email", note: "Write to the list and send through Resend.", phase: 5 },
   { name: "Episodes", note: "Upload and edit podcast episodes.", phase: 6 },
   { name: "Pages", note: "Edit page copy.", phase: 7 },
@@ -41,15 +42,24 @@ export default async function AdminHome() {
         )}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
-        {SECTIONS.map((s) => (
-          <Card key={s.name} className="p-5">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-medium">{s.name}</h2>
-              <span className="text-xs text-neutral-400">phase {s.phase}</span>
-            </div>
-            <p className="mt-1 text-sm text-neutral-500">{s.note}</p>
-          </Card>
-        ))}
+        {SECTIONS.map((s) => {
+          const card = (
+            <Card className={s.href ? "p-5 transition-colors hover:border-neutral-400" : "p-5 opacity-60"}>
+              <div className="flex items-baseline justify-between">
+                <h2 className="font-medium">{s.name}</h2>
+                {s.phase && <span className="text-xs text-neutral-400">phase {s.phase}</span>}
+              </div>
+              <p className="mt-1 text-sm text-neutral-500">{s.note}</p>
+            </Card>
+          )
+          return s.href ? (
+            <Link key={s.name} href={s.href}>
+              {card}
+            </Link>
+          ) : (
+            <div key={s.name}>{card}</div>
+          )
+        })}
       </div>
     </div>
   )

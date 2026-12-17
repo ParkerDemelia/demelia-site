@@ -11,9 +11,14 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <header className="flex items-center justify-between border-b border-neutral-200 pb-4">
-        <Link href="/admin" className="text-xs font-semibold uppercase tracking-[0.3em]">
-          Admin
-        </Link>
+        <nav className="flex items-center gap-6">
+          <Link href="/admin" className="text-xs font-semibold uppercase tracking-[0.3em]">
+            Admin
+          </Link>
+          <Link href="/admin/posts" className="text-sm text-neutral-500 hover:text-neutral-950">
+            Posts
+          </Link>
+        </nav>
         <div className="flex items-center gap-4 text-sm text-neutral-500">
           <Link href="/" className="hover:text-neutral-950">
             View site
