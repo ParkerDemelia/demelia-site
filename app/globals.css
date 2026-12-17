@@ -710,3 +710,35 @@ html:has(.site) body { background: #ffffff; }
 .site .subscribe-embed button[type="submit"] {
   height: 36px !important; border-radius: 8px !important; padding: 0 14px !important; font-size: 13px !important;
 }
+
+/* ── Reading view (components/reading/article.tsx, the admin editor, later /journal and /shelf) ──
+   Modeled on the Substack post page: a serif body (Spectral, set by the component), bold system-sans
+   titles, ~680px column, generous size and spacing. Gold instead of Substack's orange. */
+.reading { color: #0a0a0a; }
+.reading-title { font-family: "SF Pro Display", -apple-system, system-ui, "Segoe UI", sans-serif; font-weight: 700; font-size: 2.25rem; line-height: 1.15; letter-spacing: -0.01em; }
+.reading-subtitle { margin-top: 0.6rem; font-family: "SF Pro Display", -apple-system, system-ui, sans-serif; font-size: 1.25rem; line-height: 1.4; color: #737373; }
+.reading-byline { margin: 1.5rem 0 2rem; padding: 0.9rem 0; display: flex; align-items: center; gap: 0.75rem; border-block: 1px solid #e5e5e5; font-family: -apple-system, system-ui, sans-serif; font-size: 0.8125rem; color: #737373; }
+.reading-body { font-size: 1.1875rem; line-height: 1.65; color: #262626; }
+.reading-body > * + * { margin-top: 1.2em; }
+.reading-body p:empty::before { content: "\00a0"; }
+.reading-body h2, .reading-body h3, .reading-body h4 { margin-top: 1.8em; font-family: "SF Pro Display", -apple-system, system-ui, sans-serif; font-weight: 700; color: #0a0a0a; line-height: 1.25; }
+.reading-body h2 { font-size: 1.5em; }
+.reading-body h3 { font-size: 1.25em; }
+.reading-body a { color: inherit; text-decoration: underline; text-decoration-color: #C7861A; text-underline-offset: 3px; }
+.reading-body blockquote { border-left: 3px solid #C7861A; padding-left: 1.25rem; font-style: italic; color: #404040; }
+.reading-body ul, .reading-body ol { padding-left: 1.5rem; }
+.reading-body ul { list-style: disc; }
+.reading-body ol { list-style: decimal; }
+.reading-body li + li { margin-top: 0.4em; }
+.reading-body li > p { margin: 0; }
+.reading-body img { width: 100%; height: auto; border-radius: 4px; }
+.reading-body figure { margin: 2em 0; }
+.reading-body figcaption { margin-top: 0.5rem; text-align: center; font-size: 0.85em; color: #737373; }
+.reading-body hr { border: 0; text-align: center; margin: 2.5em 0; }
+.reading-body hr::after { content: "* * *"; letter-spacing: 0.5em; color: #a3a3a3; }
+.reading-body code { font-size: 0.85em; background: #f5f5f5; padding: 0.1em 0.3em; border-radius: 3px; }
+
+/* the editor shows the same body; these keep ProseMirror's own bits quiet */
+.reading-body.ProseMirror { outline: none; min-height: 50vh; }
+.reading-body.ProseMirror img.ProseMirror-selectednode { outline: 2px solid #C7861A; }
+.reading-body.ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #a3a3a3; float: left; height: 0; pointer-events: none; }
