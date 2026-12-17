@@ -18,11 +18,12 @@ export default function AudioUploadPage() {
     const form = new FormData(formEl)
     const file = form.get("file") as File
     const title = ((form.get("title") as string) || "").trim() || file.name.replace(/\.[^.]+$/, "")
-    const ext = file.name.split(".").pop()?.toLowerCase() || "wav"
+    const ext = file.name.split(".").pop()?.toLowerCase() || "mp3"
+    const date = (form.get("date") as string) || new Date().toISOString().slice(0, 10)
     setMsg("")
     setProgress(0)
     try {
-      await uploadPresigned(`episodes/${Date.now()}__${b64url(title)}.${ext}`, file, {
+      await uploadPresigned(`episodes/${date}_${Date.now()}__${b64url(title)}.${ext}`, file, {
         access: "public",
         handleUploadUrl: "/api/audio/upload",
         clientPayload: form.get("password") as string,
@@ -55,6 +56,10 @@ export default function AudioUploadPage() {
         <h1 className="text-lg font-semibold">Upload episode</h1>
         <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3">
           <Input name="title" placeholder="Episode title (defaults to filename)" />
+          <label className="flex flex-col gap-1 text-xs text-neutral-500">
+            Episode date
+            <Input name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} />
+          </label>
           <Input name="file" type="file" accept="audio/*" required />
           <Input name="password" type="password" placeholder="Password" required />
           <Button type="submit" disabled={progress !== null}>
