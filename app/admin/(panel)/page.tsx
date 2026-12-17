@@ -1,0 +1,56 @@
+import { count } from "drizzle-orm"
+import { Card } from "@/components/audio/ui"
+import { db, emails, episodes, posts } from "@/lib/db"
+
+export const dynamic = "force-dynamic"
+
+// The admin home. Each section fills in as its phase lands (docs/admin-plan.md).
+const SECTIONS = [
+  { name: "Posts", note: "Journal and shelf: write, edit, publish.", phase: 2 },
+  { name: "Email", note: "Write to the list and send through Resend.", phase: 5 },
+  { name: "Episodes", note: "Upload and edit podcast episodes.", phase: 6 },
+  { name: "Pages", note: "Edit page copy.", phase: 7 },
+]
+
+async function counts() {
+  try {
+    const [[p], [e], [m]] = await Promise.all([
+      db().select({ n: count() }).from(posts),
+      db().select({ n: count() }).from(episodes),
+      db().select({ n: count() }).from(emails),
+    ])
+    return { posts: p.n, episodes: e.n, emails: m.n }
+  } catch (err) {
+    console.error("Admin counts failed:", err)
+    return null
+  }
+}
+
+export default async function AdminHome() {
+  const c = await counts()
+  return (
+    <div className="space-y-8">
+      <p className="text-sm text-neutral-500">
+        Database:{" "}
+        {c ? (
+          <span className="text-neutral-950">
+            connected · {c.posts} posts · {c.episodes} episodes · {c.emails} emails sent
+          </span>
+        ) : (
+          <span className="text-red-600">not reachable (check DATABASE_URL and run pnpm db:migrate)</span>
+        )}
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {SECTIONS.map((s) => (
+          <Card key={s.name} className="p-5">
+            <div className="flex items-baseline justify-between">
+              <h2 className="font-medium">{s.name}</h2>
+              <span className="text-xs text-neutral-400">phase {s.phase}</span>
+            </div>
+            <p className="mt-1 text-sm text-neutral-500">{s.note}</p>
+          </Card>
+        ))}
+      </div>
+    </div>
+  )
+}
