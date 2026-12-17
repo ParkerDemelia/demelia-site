@@ -22,6 +22,7 @@ export default async function EpisodePage({ params }: { params: { id: string } }
         url: ep.url,
         notes: ep.notes ?? "",
         takeaways: ep.takeaways ?? "",
+        summary: ep.summary ?? "",
         youtubeUrl: ep.youtubeUrl ?? "",
         transcript: ep.transcript ?? "",
         hidden: ep.hidden,

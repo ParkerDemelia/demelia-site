@@ -14,7 +14,8 @@ const clock = (s: number) => {
 }
 
 // The latest episode, playable in place. Click or drag the bar (or its handle) to seek; ←/→ jump 15s.
-export function PodcastPlayer({ title, date, src }: { title: string; date: string; src: string }) {
+// href: the episode page (show notes, takeaways, transcript), linked top right as "Read more"
+export function PodcastPlayer({ title, date, src, href }: { title: string; date: string; src: string; href?: string }) {
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(0)
@@ -68,7 +69,14 @@ export function PodcastPlayer({ title, date, src }: { title: string; date: strin
         {playing ? <Pause className="size-4" fill="currentColor" /> : <Play className="ml-0.5 size-4" fill="currentColor" />}
       </button>
       <div className="min-w-0 flex-[1_1_300px]">
-        <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.25em] text-quiet">Latest · {date}</p>
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.25em] text-quiet">Latest · {date}</p>
+          {href && (
+            <a href={href} className="flex-none text-[13px] text-quiet hover:text-ink">
+              Read more →
+            </a>
+          )}
+        </div>
         <p className="mt-1 text-[15px] font-semibold">{title}</p>
         <div className="mt-2.5 flex items-center gap-2.5 text-xs text-quiet tabular-nums">
           <span>{clock(time)}</span>

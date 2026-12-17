@@ -16,6 +16,7 @@ export async function PATCH(request: Request, { params }: Params) {
   if (typeof b.slug === "string") set.slug = await uniqueEpisodeSlug(b.slug || set.title || "episode", id)
   if (typeof b.notes === "string") set.notes = cleanNotes(b.notes) || null
   if (typeof b.takeaways === "string") set.takeaways = b.takeaways.slice(0, 20000) || null
+  if (typeof b.summary === "string") set.summary = b.summary.trim().slice(0, 2000) || null
   if (typeof b.transcript === "string") set.transcript = b.transcript.slice(0, 1_000_000) || null
   if (typeof b.youtubeUrl === "string") {
     const u = b.youtubeUrl.trim()

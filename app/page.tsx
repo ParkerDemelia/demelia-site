@@ -60,6 +60,9 @@ function teaser(html: string) {
 
 const external = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})
 
+// The earlier show (Healthy Habitat) on the home page: hidden for now
+const SHOW_HABITAT = false
+
 export default async function HomePage() {
   const { bio } = getAbout()
   const trip = getBackpacking()
@@ -260,11 +263,11 @@ export default async function HomePage() {
             <p className={sub}>Recorded on the road.</p>
 
             {latest ? (
-              <PodcastPlayer title={latest.title} date={shortDate(latest.date)} src={latest.url} />
+              <PodcastPlayer title={latest.title} date={shortDate(latest.date)} src={latest.url} href={latest.slug ? `/audio/${latest.slug}` : undefined} />
             ) : (
               <div className="mt-6 rounded-xl border border-line p-5 text-quiet">
                 New episodes soon.{" "}
-                {habitat.length > 0 ? (
+                {SHOW_HABITAT && habitat.length > 0 ? (
                   "Until then, here's the earlier show."
                 ) : (
                   <a href={PODCAST_URL} className="font-medium text-ink">Listen to past episodes</a>
@@ -285,7 +288,8 @@ export default async function HomePage() {
               </ul>
             )}
 
-            {habitat.length > 0 && (
+            {/* Healthy Habitat is hidden on the home page for now (Dec 2026): set SHOW_HABITAT to bring it back */}
+            {SHOW_HABITAT && habitat.length > 0 && (
               <>
                 <div className="mt-8 flex items-baseline justify-between gap-4">
                   <h3 className="m-0 text-[13px] font-medium text-quiet">Earlier: {HEALTHY_HABITAT.name}</h3>
@@ -412,15 +416,13 @@ export default async function HomePage() {
               <div className="mt-5">
                 <div className="mb-2 flex items-baseline justify-between gap-4">
                   <p className={`${eyebrow} text-[11px] text-faint`}>The shelf · short fiction</p>
-                  <Link href="/journal#shelf" className="text-[13px] text-quiet hover:text-ink">
-                    All stories →
-                  </Link>
+                  {/* "All stories →" (to /journal#shelf) is hidden for now */}
                 </div>
                 <Shelf books={books} height="h-52" />
               </div>
             )}
             {latestEntry ? (
-              // The newest journal entry as a teaser (no title): its opening fades out under the signup
+              // The newest journal entry as a teaser (no title): its opening fades out into "Keep reading"
               <div className="mt-8">
                 <p className={`${eyebrow} text-[11px] text-faint`}>From the journal · {dateLabel(latestEntry.publishedAt)}</p>
                 <div className={`${spectral.className} relative mt-3 max-h-[19rem] overflow-hidden text-[17px] leading-[1.7] text-ink`}>
@@ -429,24 +431,23 @@ export default async function HomePage() {
                       {t}
                     </p>
                   ))}
-                  <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-b from-white/0 via-white via-70% to-white" />
+                  <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-[linear-gradient(to_bottom,rgba(255,255,255,0),#fff_70%)]" />
                 </div>
-                <div className="relative -mt-12 flex flex-col items-center gap-3">
-                  <EmailSignup className="w-full" />
-                  <Link href={postHref(latestEntry)} className="text-[13px] text-quiet hover:text-ink">
+                <div className="relative -mt-10 flex justify-center">
+                  <Link href={postHref(latestEntry)} className="text-[14px] font-medium text-ink hover:text-subtle">
                     Keep reading →
                   </Link>
                 </div>
               </div>
-            ) : (
-              <EmailSignup className="mt-6" />
-            )}
+            ) : null}
           </section>
         </main>
       </div>
 
       <aside aria-label="In search of" className="mx-auto max-w-[1120px] px-4 pb-14 sm:px-10">
-        <div className="flex flex-wrap items-center justify-center gap-4 rounded-xl border border-dashed border-rule px-6 py-7 text-center">
+        {/* ISO and the email signup share one box */}
+        <div className="flex flex-col items-center gap-6 rounded-xl border border-dashed border-rule px-6 py-8 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-4">
           <span className="rounded-full bg-ink px-2.5 py-[3px] text-[11px] font-semibold tracking-[0.25em] text-white">ISO</span>
           <p className="m-0 text-sm text-subtle">
             creative writers, artists, travelers, side-questers, and anyone with a good story to swap
@@ -455,6 +456,9 @@ export default async function HomePage() {
               Say hi
             </a>
           </p>
+          </div>
+          <div className="h-px w-16 bg-line" aria-hidden />
+          <EmailSignup className="w-full text-left" />
         </div>
       </aside>
 

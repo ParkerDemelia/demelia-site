@@ -7,13 +7,13 @@ import { SITE_URL } from "@/lib/admin/posts"
 import { AudioPlayer } from "@/components/audio/player"
 import { Subscribe } from "@/components/audio/subscribe"
 
-// One episode: player, show notes, key takeaways and the transcript. Same standalone look as /audio.
+// One episode: player, summary and key takeaways, show notes, then the transcript. Same standalone look as /audio.
 export const revalidate = 3600
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const ep = await getEpisode(params.slug)
   if (!ep) return {}
-  const description = plainText(ep.notes ?? "").slice(0, 200) || takeawayList(ep.takeaways)[0] || "An episode from Parker Demelia."
+  const description = ep.summary || plainText(ep.notes ?? "").slice(0, 200) || takeawayList(ep.takeaways)[0] || "An episode from Parker Demelia."
   return {
     title: `${ep.title} · audio · Parker Demelia`,
     description,
@@ -43,6 +43,23 @@ export default async function EpisodePage({ params }: { params: { slug: string }
           </a>
         </p>
       )}
+      {(ep.summary || takeaways.length > 0) && (
+        <section aria-label="About this episode" className="-mt-2">
+          {ep.summary && <p className="text-[16px] leading-relaxed text-neutral-800">{ep.summary}</p>}
+          {takeaways.length > 0 && (
+            <>
+              <h2 id="takeaways" className={`${ep.summary ? "mt-6" : ""} text-xs font-semibold uppercase tracking-[0.3em]`}>
+                Key takeaways
+              </h2>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-neutral-800">
+                {takeaways.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
       {ep.notes && (
         <section aria-labelledby="notes">
           <h2 id="notes" className="text-xs font-semibold uppercase tracking-[0.3em]">
@@ -54,18 +71,6 @@ export default async function EpisodePage({ params }: { params: { slug: string }
           />
         </section>
       )}
-      {takeaways.length > 0 && (
-        <section aria-labelledby="takeaways">
-          <h2 id="takeaways" className="text-xs font-semibold uppercase tracking-[0.3em]">
-            Key takeaways
-          </h2>
-          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-neutral-800">
-            {takeaways.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </section>
-      )}
       {ep.transcript && (
         <section aria-labelledby="transcript">
           <details>
@@ -74,6 +79,13 @@ export default async function EpisodePage({ params }: { params: { slug: string }
             </summary>
             <div className="mt-3 space-y-3 text-sm leading-relaxed text-neutral-700">
               {ep.transcript.split(/\n\s*\n/).map((para, i) => {
+                // "## Heading" lines (added by Send to Claude) mark a change of topic
+                if (para.startsWith("## "))
+                  return (
+                    <h3 key={i} className="pt-3 text-sm font-semibold text-neutral-900">
+                      {para.slice(3)}
+                    </h3>
+                  )
                 const m = para.match(/^\[(\d[\d:]*)\]\s*/)
                 return (
                   <p key={i}>
