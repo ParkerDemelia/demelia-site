@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { SiteHeader } from "@/components/site-header"
 import {
   type Expense,
   CATEGORY_COLORS,
@@ -22,13 +21,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "location", label: "Location" },
 ]
 
-const TRIPS: { id: string; label: string; when: string; start: string; end: string }[] = [
-  { id: "trip1", label: "Colombia → El Salvador", when: "Jan–Apr", start: "2026-01-19", end: "2026-04-19" },
-  { id: "trip2", label: "Puerto Rico → Guatemala", when: "Jun", start: "2026-06-01", end: "2026-07-01" },
-]
-
-// "$46/day" — whole dollars, the per-day number is a feel, not an audit
-const perDay = (amount: number, days: number) => `$${Math.round(amount / days).toLocaleString("en-US")}/day`
+import type { Trip } from "@/lib/backpacking"
 
 // "Tue, Nov 11"
 const dayHeading = (iso: string) =>
@@ -99,24 +92,19 @@ function ExpenseDateCell({ date, dateEnd }: { date: string; dateEnd: string }) {
 
 function PriceCell({ exp }: { exp: Expense }) {
   if (exp.earned > 0) {
-    return <span className="text-emerald-500">+{formatAmount(exp.earned)}</span>
+    return <span className="text-emerald-600">+{formatAmount(exp.earned)}</span>
   }
   if (exp.amount > 0) {
-    return <span className="text-foreground">{formatAmount(exp.amount)}</span>
+    return <span className="text-ink">{formatAmount(exp.amount)}</span>
   }
-  return <span className="text-muted-foreground/40">—</span>
+  return <span className="text-faint">—</span>
 }
 
-export function ExpensesView({ nights }: { nights: Record<string, number> }) {
+// /expenses: every 2026 expense and income line from the Notion database (via /api/notion/expenses).
+// Click a total, country, category or trip to filter; click a column heading to sort.
+export function ExpensesView({ trips }: { trips: Trip[] }) {
+  const TRIPS = trips.map((t, i) => ({ ...t, id: `trip${i}` }))
   const { allExpenses, loading, error, overviewStats, categoryColorMap } = useExpenses()
-
-  // Days spent in each country this year: abroad from the travel log, and every other day so far in the USA.
-  const daysIn = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10)
-    const elapsed = Math.round((Date.parse(today) - Date.parse(`${today.slice(0, 4)}-01-01`)) / 86_400_000) + 1
-    const abroad = Object.values(nights).reduce((s, n) => s + n, 0)
-    return { ...nights, USA: Math.max(1, elapsed - abroad) } as Record<string, number>
-  }, [nights])
   const [sortKey, setSortKey] = useState<SortKey>("date")
   const [sortDirection, setSortDirection] = useState<SortDirection>("descending")
   const [selectedLocations, setSelectedLocations] = useState<Set<string>>(new Set())
@@ -156,7 +144,7 @@ export function ExpensesView({ nights }: { nights: Record<string, number> }) {
       items = items.filter(e => selectedCategories.has(e.category))
     }
     return [...items].sort((a, b) => compareValues(a, b, sortKey, sortDirection))
-  }, [allExpenses, selectedLocations, selectedCategories, sortKey, sortDirection, filterType, selectedTrip])
+  }, [allExpenses, selectedLocations, selectedCategories, sortKey, sortDirection, filterType, selectedTrip, trips])
 
   const filteredSpent = useMemo(() =>
     filtered.reduce((s, e) => s + (e.amount || 0), 0)
@@ -226,375 +214,326 @@ export function ExpensesView({ nights }: { nights: Record<string, number> }) {
     const color = categoryColorMap[category] || "oklch(0.6 0.1 200)"
     return (
       <span
-        className="inline-block px-2 py-0.5 rounded-full text-xs border"
-        style={{
-          color,
-          backgroundColor: `color-mix(in oklch, ${color} 15%, transparent)`,
-          borderColor: `color-mix(in oklch, ${color} 30%, transparent)`,
-        }}
+        className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs text-subtle"
+        style={{ backgroundColor: `color-mix(in oklch, ${color} 14%, white)` }}
       >
+        <span className="size-1.5 rounded-full" style={{ backgroundColor: color }} />
         {category}
       </span>
     )
   }
 
   function SignedAmount({ value, zeroAsDash = false }: { value: number; zeroAsDash?: boolean }) {
-    if (value === 0 && zeroAsDash) return <span className="text-muted-foreground/40">—</span>
-    if (value > 0) return <span className="text-emerald-500">+{formatAmount(value)}</span>
-    if (value < 0) return <span className="text-red-500">−{formatAmount(Math.abs(value))}</span>
-    return <span className="text-foreground">{formatAmount(0)}</span>
+    if (value === 0 && zeroAsDash) return <span className="text-faint">—</span>
+    if (value > 0) return <span className="text-emerald-600">+{formatAmount(value)}</span>
+    if (value < 0) return <span className="text-red-600">−{formatAmount(Math.abs(value))}</span>
+    return <span className="text-ink">{formatAmount(0)}</span>
   }
 
+  const pill = (active: boolean) =>
+    `h-8 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3 text-[13px] font-medium ${
+      active ? "border-ink bg-ink text-white" : "border-line bg-white text-subtle hover:border-rule"
+    }`
+  const divider = <span aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-line" />
+
   return (
-    <div className="min-h-screen bg-background">
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="pt-4 sm:pt-8">
-          <SiteHeader back="/" />
+    <>
+      {loading && (
+        <div className="py-16 text-center">
+          <div className="inline-block size-6 animate-spin rounded-full border-2 border-faint border-t-transparent" />
+          <p className="mt-3 text-quiet">Loading expenses…</p>
         </div>
-        <div className="-mt-8 pb-6 text-center space-y-3">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
-            2026 expenses
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            total 2026 expenses and income — every penny tracked daily.
-          </p>
-        </div>
+      )}
 
-        {loading && (
-          <div className="text-center py-16">
-            <div className="inline-block h-6 w-6 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
-            <p className="mt-3 text-sm text-muted-foreground">loading expenses...</p>
-          </div>
-        )}
+      {error && <p className="py-16 text-center text-red-600">{error}</p>}
 
-        {error && (
-          <div className="text-center py-16">
-            <p className="text-sm text-destructive">{error}</p>
-          </div>
-        )}
-
-        {!loading && !error && (
-          <>
-            {/* Overview */}
-            <div className="border border-border rounded-lg px-4 py-4 mb-4 bg-muted/5 flex flex-col md:flex-row gap-6">
-              {/* Left Side: Stats and Locations */}
-              <div className="flex-1 min-w-0 space-y-4">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 lg:gap-x-4">
-                  <button 
-                    onClick={() => setFilterType(prev => prev === "spent" ? "all" : "spent")}
-                    className={`flex items-baseline gap-1.5 transition-opacity ${filterType === "earned" ? "opacity-40" : "hover:opacity-80"}`}
+      {!loading && !error && (
+        <>
+          {/* Overview: totals + by country on the left, by category on the right */}
+          <div className="mt-8 flex flex-col gap-8 rounded-xl border border-line p-5 sm:p-6 lg:flex-row">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap gap-x-2 gap-y-1">
+                <button
+                  type="button"
+                  onClick={() => setFilterType((prev) => (prev === "spent" ? "all" : "spent"))}
+                  className={`cursor-pointer rounded-lg p-3 text-left ${filterType === "spent" ? "bg-tint" : "hover:bg-wash"} ${filterType === "earned" ? "opacity-40" : ""}`}
+                >
+                  <span className="block text-[13px] font-medium text-quiet">Spent</span>
+                  <span className="mt-1 block text-[20px] font-semibold tracking-[-0.02em] tabular-nums">{formatAmount(overviewStats.total)}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterType((prev) => (prev === "earned" ? "all" : "earned"))}
+                  className={`cursor-pointer rounded-lg p-3 text-left ${filterType === "earned" ? "bg-tint" : "hover:bg-wash"} ${filterType === "spent" ? "opacity-40" : ""}`}
+                >
+                  <span className="block text-[13px] font-medium text-quiet">Earned</span>
+                  <span className="mt-1 block text-[20px] font-semibold tracking-[-0.02em] text-emerald-600 tabular-nums">
+                    +{formatAmount(overviewStats.totalEarned)}
+                  </span>
+                </button>
+                <div className="p-3">
+                  <span className="block text-[13px] font-medium text-quiet">Net</span>
+                  <span
+                    className={`mt-1 block text-[20px] font-semibold tracking-[-0.02em] tabular-nums ${overviewStats.net >= 0 ? "text-emerald-600" : "text-red-600"}`}
                   >
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Spent</span>
-                    <span className="text-lg font-bold text-foreground font-mono tabular-nums leading-none">
-                      −{formatAmount(overviewStats.total)}
-                    </span>
-                  </button>
-                  <button 
-                    onClick={() => setFilterType(prev => prev === "earned" ? "all" : "earned")}
-                    className={`flex items-baseline gap-1.5 transition-opacity ${filterType === "spent" ? "opacity-40" : "hover:opacity-80"}`}
-                  >
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Earned</span>
-                    <span className="text-lg font-bold text-emerald-500 font-mono tabular-nums leading-none">
-                      +{formatAmount(overviewStats.totalEarned)}
-                    </span>
-                  </button>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Net</span>
-                    <span className={`text-lg font-bold font-mono tabular-nums leading-none ${overviewStats.net >= 0 ? "text-emerald-500" : "text-red-500"}`}>
-                      {overviewStats.net >= 0 ? "+" : "−"}{formatAmount(Math.abs(overviewStats.net))}
-                    </span>
-                  </div>
+                    {overviewStats.net >= 0 ? "+" : "−"}
+                    {formatAmount(Math.abs(overviewStats.net))}
+                  </span>
                 </div>
-
-                {overviewStats.byCountry.length > 0 && (
-                  <div className="space-y-1">
-                    {overviewStats.byCountry.map(([country, amount]) => {
-                      const pct = overviewStats.total > 0 ? (amount / overviewStats.total) * 100 : 0
-                      const active = selectedLocations.has(country)
-                      return (
-                        <button
-                          key={country}
-                          onClick={() => toggleLocation(country)}
-                          className={`flex items-center gap-2 w-full text-left group transition-opacity ${
-                            selectedLocations.size > 0 && !active ? "opacity-40" : ""
-                          }`}
-                        >
-                          <span className="text-xs text-muted-foreground shrink-0 w-28 truncate group-hover:text-foreground transition-colors">
-                            {country}
-                          </span>
-                          <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                            <div className="h-full bg-primary/60 rounded-full" style={{ width: `${pct}%` }} />
-                          </div>
-                          <span className="font-mono tabular-nums text-xs text-foreground w-[4.5rem] text-right shrink-0">{formatAmount(amount)}</span>
-                          <span className="font-mono tabular-nums text-[10px] text-muted-foreground/70 w-14 text-right shrink-0">
-                            {daysIn[country] ? perDay(amount, daysIn[country]) : ""}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
               </div>
 
-              {/* Right Side: Pie Chart and Sorters */}
-              <div className="flex items-center gap-5 border-t border-border/60 pt-4 md:border-0 md:pt-0 md:gap-6 shrink-0 md:justify-end">
-                <div className="w-24 h-24 md:w-32 md:h-32 shrink-0">
-                  <DonutChart
-                    data={overviewStats.byCategory}
-                    total={overviewStats.total}
-                    colors={CATEGORY_COLORS}
-                    onClickSegment={toggleCategory}
-                    activeSegment={activeCategory}
-                  />
-                </div>
-                <div className="flex flex-1 md:flex-none flex-col gap-1 md:gap-1.5 min-w-0">
-                  {overviewStats.byCategory.map(([cat, amount]) => {
-                    const active = selectedCategories.has(cat)
+              {overviewStats.byCountry.length > 0 && (
+                <div className="mt-5 flex flex-col gap-1.5 border-t border-hairline pt-5">
+                  {overviewStats.byCountry.map(([country, amount]) => {
+                    const pct = overviewStats.total > 0 ? (amount / overviewStats.total) * 100 : 0
+                    const active = selectedLocations.has(country)
                     return (
                       <button
-                        key={cat}
-                        onClick={() => toggleCategory(cat)}
-                        className={`flex items-center gap-2 text-left transition-opacity ${
-                          selectedCategories.size > 0 && !active ? "opacity-40 hover:opacity-60" : "hover:opacity-80"
-                        }`}
+                        type="button"
+                        key={country}
+                        onClick={() => toggleLocation(country)}
+                        className={`group flex w-full cursor-pointer items-center gap-3 text-left ${selectedLocations.size > 0 && !active ? "opacity-40" : ""}`}
                       >
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: categoryColorMap[cat] }}
-                        />
-                        <span className="text-xs text-muted-foreground min-w-0 flex-1 md:flex-none md:w-28 truncate hover:text-foreground transition-colors">{cat}</span>
-                        <span className="font-mono tabular-nums text-xs text-foreground ml-auto shrink-0">{formatAmount(amount)}</span>
+                        <span className="w-28 shrink-0 truncate text-[13px] text-subtle group-hover:text-ink">{country}</span>
+                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-hairline">
+                          <span className="block h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
+                        </span>
+                        <span className="w-20 shrink-0 text-right text-[13px] tabular-nums">{formatAmount(amount)}</span>
                       </button>
                     )
                   })}
                 </div>
-              </div>
+              )}
             </div>
 
-            {/* Filter pills */}
-            {/* phones: one row that swipes sideways, scrollbar hidden, faded at the edge; desktop: the pills wrap */}
-            <div className="mb-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,#000_85%,transparent)] md:overflow-visible md:[mask-image:none]">
-              <div className="flex items-center gap-1.5 min-w-max py-0.5 md:min-w-0 md:flex-wrap md:gap-y-1">
-                {TRIPS.map(trip => {
-                  const active = selectedTrip === trip.id
-                  return (
-                    <button
-                      key={trip.id}
-                      onClick={() => toggleTrip(trip.id)}
-                      title={`${formatDateFull(trip.start)} – ${formatDateFull(trip.end)}`}
-                      className={`px-2.5 py-1 rounded text-xs font-medium transition-all whitespace-nowrap ${
-                        active
-                          ? "bg-primary text-primary-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                      }`}
-                    >
-                      {trip.label}
-                      <span className={`ml-1.5 font-normal ${active ? "opacity-70" : "text-muted-foreground/60"}`}>{trip.when}</span>
-                    </button>
-                  )
-                })}
-                <span className="w-px h-4 bg-border mx-1 shrink-0" />
-                {filterType !== "all" && (
-                  <button
-                    onClick={() => setFilterType("all")}
-                    className="px-2.5 py-1 rounded text-xs font-medium bg-primary text-primary-foreground shadow-sm transition-all whitespace-nowrap"
-                  >
-                    Type: {filterType === "spent" ? "Spent" : "Earned"}
-                  </button>
-                )}
-                {locations.map(loc => {
-                  const active = selectedLocations.has(loc)
-                  return (
-                    <button
-                      key={loc}
-                      onClick={() => toggleLocation(loc)}
-                      className={`px-2.5 py-1 rounded text-xs font-medium transition-all whitespace-nowrap ${
-                        active
-                          ? "bg-primary text-primary-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                      }`}
-                    >
-                      {loc}
-                    </button>
-                  )
-                })}
-                {locations.length > 0 && categories.length > 0 && (
-                  <span className="w-px h-4 bg-border mx-1 shrink-0" />
-                )}
-                {categories.map(cat => {
+            <div className="flex shrink-0 items-center gap-6 border-t border-hairline pt-6 lg:border-0 lg:border-l lg:pl-8 lg:pt-0">
+              <div className="size-28 shrink-0 lg:size-32">
+                <DonutChart
+                  data={overviewStats.byCategory}
+                  total={overviewStats.total}
+                  colors={CATEGORY_COLORS}
+                  onClickSegment={toggleCategory}
+                  activeSegment={activeCategory}
+                />
+              </div>
+              <div className="grid min-w-0 flex-1 grid-cols-1 gap-x-8 gap-y-1.5 sm:grid-cols-2 lg:flex-none lg:grid-cols-1">
+                {overviewStats.byCategory.map(([cat, amount]) => {
                   const active = selectedCategories.has(cat)
                   return (
                     <button
+                      type="button"
                       key={cat}
                       onClick={() => toggleCategory(cat)}
-                      className={`px-2.5 py-1 rounded text-xs font-medium transition-all whitespace-nowrap ${
-                        active
-                          ? "bg-primary text-primary-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                      }`}
+                      className={`flex cursor-pointer items-center gap-2 text-left ${selectedCategories.size > 0 && !active ? "opacity-40" : ""}`}
                     >
-                      {cat}
+                      <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: categoryColorMap[cat] }} />
+                      <span className="min-w-0 flex-1 truncate text-[13px] text-subtle hover:text-ink lg:w-28 lg:flex-none">{cat}</span>
+                      <span className="ml-auto shrink-0 text-[13px] tabular-nums">{formatAmount(amount)}</span>
                     </button>
                   )
                 })}
-                {showingFiltered && (
-                  <>
-                    <span className="w-px h-4 bg-border mx-1 shrink-0" />
-                    <button
-                      onClick={() => { setSelectedLocations(new Set()); setSelectedCategories(new Set()); setFilterType("all"); setSelectedTrip(null); }}
-                      className="px-2.5 py-1 rounded text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all whitespace-nowrap"
-                    >
-                      ✕ clear
-                    </button>
-                  </>
-                )}
               </div>
             </div>
+          </div>
 
-            {/* Desktop table */}
-            <div className="hidden md:block overflow-x-auto border border-border rounded-lg">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border bg-muted/30">
-                    {COLUMNS.map(col => (
-                      <th
-                        key={col.key}
-                        onClick={() => handleSort(col.key)}
-                        className={`px-4 py-2.5 font-medium text-muted-foreground cursor-pointer hover:text-foreground transition-colors select-none whitespace-nowrap text-xs ${
-                          col.key === "price" ? "text-right" : "text-left"
-                        }`}
-                      >
-                        {col.label}{sortIndicator(col.key)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {groups.map((g) => [
-                    g.date !== null && (
-                      <tr key={`day-${g.date}`} className="border-b border-dashed border-border bg-muted/20">
-                        <td colSpan={3} className="px-4 pb-1.5 pt-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                          {dayHeading(g.date)}
-                          {g.places.length > 0 && <span className="text-muted-foreground/50"> · {g.places.join(", ")}</span>}
-                        </td>
-                        <td className="px-4 pb-1.5 pt-4 text-right font-mono tabular-nums text-[11px] text-muted-foreground">
-                          <SignedAmount value={g.net} />
-                        </td>
-                        <td />
-                      </tr>
-                    ),
-                    ...g.items.map((exp) => (
-                    <tr
-                      key={exp.id}
-                      className="border-b border-border/40 hover:bg-muted/20 transition-colors"
+          {/* Filters: phones get one row that swipes sideways; desktop wraps */}
+          <div className="mt-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,#000_85%,transparent)] md:overflow-visible md:[mask-image:none]">
+            <div className="flex min-w-max items-center gap-1.5 py-0.5 md:min-w-0 md:flex-wrap md:gap-y-2">
+              {TRIPS.map((trip) => {
+                const active = selectedTrip === trip.id
+                return (
+                  <button
+                    type="button"
+                    key={trip.id}
+                    onClick={() => toggleTrip(trip.id)}
+                    title={`${formatDateFull(trip.start)} – ${formatDateFull(trip.end)}`}
+                    className={pill(active)}
+                  >
+                    {trip.label} <span className={active ? "opacity-60" : "text-faint"}>{trip.when}</span>
+                  </button>
+                )
+              })}
+              {divider}
+              {filterType !== "all" && (
+                <button type="button" onClick={() => setFilterType("all")} className={pill(true)}>
+                  {filterType === "spent" ? "Spent" : "Earned"} ✕
+                </button>
+              )}
+              {locations.map((loc) => (
+                <button type="button" key={loc} onClick={() => toggleLocation(loc)} className={pill(selectedLocations.has(loc))}>
+                  {loc}
+                </button>
+              ))}
+              {locations.length > 0 && categories.length > 0 && divider}
+              {categories.map((cat) => (
+                <button type="button" key={cat} onClick={() => toggleCategory(cat)} className={pill(selectedCategories.has(cat))}>
+                  {cat}
+                </button>
+              ))}
+              {showingFiltered && (
+                <>
+                  {divider}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedLocations(new Set())
+                      setSelectedCategories(new Set())
+                      setFilterType("all")
+                      setSelectedTrip(null)
+                    }}
+                    className="h-8 shrink-0 cursor-pointer px-2 text-[13px] text-quiet hover:text-ink"
+                  >
+                    Clear
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Desktop table */}
+          <div className="mt-4 hidden overflow-x-auto rounded-xl border border-line md:block">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-line bg-wash">
+                  {COLUMNS.map((col) => (
+                    <th
+                      key={col.key}
+                      onClick={() => handleSort(col.key)}
+                      className={`cursor-pointer select-none whitespace-nowrap px-4 py-2.5 text-xs font-medium text-quiet hover:text-ink ${
+                        col.key === "price" ? "text-right" : "text-left"
+                      }`}
                     >
-                      <td className="px-4 py-2 font-medium text-foreground text-sm">{exp.expense || "—"}</td>
-                      <td className="px-4 py-2 text-muted-foreground whitespace-nowrap text-sm">
+                      {col.label}
+                      {sortIndicator(col.key)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {groups.map((g) => [
+                  g.date !== null && (
+                    <tr key={`day-${g.date}`} className="border-b border-hairline">
+                      <td colSpan={3} className="px-4 pb-1.5 pt-5 text-[11px] font-semibold uppercase tracking-[0.15em] text-quiet">
+                        {dayHeading(g.date)}
+                        {g.places.length > 0 && <span className="font-normal normal-case tracking-normal text-faint"> · {g.places.join(", ")}</span>}
+                      </td>
+                      <td className="px-4 pb-1.5 pt-5 text-right text-[12px] tabular-nums">
+                        <SignedAmount value={g.net} />
+                      </td>
+                      <td />
+                    </tr>
+                  ),
+                  ...g.items.map((exp) => (
+                    <tr key={exp.id} className="border-b border-hairline hover:bg-wash">
+                      <td className="px-4 py-2 font-medium text-ink">{exp.expense || "—"}</td>
+                      <td className="whitespace-nowrap px-4 py-2 text-quiet">
                         {g.date !== null && !exp.dateEnd ? null : <ExpenseDateCell date={exp.date} dateEnd={exp.dateEnd} />}
                       </td>
-                      <td className="px-4 py-2">
-                        {exp.category ? <CategoryTag category={exp.category} /> : "—"}
-                      </td>
-                      <td className="px-4 py-2 font-mono tabular-nums text-sm text-right whitespace-nowrap">
+                      <td className="px-4 py-2">{exp.category ? <CategoryTag category={exp.category} /> : "—"}</td>
+                      <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums">
                         <PriceCell exp={exp} />
                       </td>
-                      <td className="px-4 py-2 text-muted-foreground text-sm">{exp.location || "—"}</td>
+                      <td className="px-4 py-2 text-quiet">{exp.location || "—"}</td>
                     </tr>
-                    )),
-                  ])}
-                </tbody>
-                <tfoot>
-                  <tr className="border-t-2 border-border bg-muted/30">
-                    <td className="px-4 py-2.5 font-bold text-foreground text-sm" colSpan={3}>
-                      {showingFiltered ? `Filtered (${filtered.length})` : `Total (${filtered.length})`}
-                    </td>
-                    <td className="px-4 py-2.5 font-bold font-mono tabular-nums text-sm text-right whitespace-nowrap">
-                      <SignedAmount value={filteredNet} />
-                    </td>
-                    <td />
-                  </tr>
-                </tfoot>
-              </table>
+                  )),
+                ])}
+              </tbody>
+              <tfoot>
+                <tr className="border-t border-line bg-wash">
+                  <td className="px-4 py-3 font-semibold" colSpan={3}>
+                    {showingFiltered ? `Filtered (${filtered.length})` : `Total (${filtered.length})`}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums">
+                    <SignedAmount value={filteredNet} />
+                  </td>
+                  <td />
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          {/* Phones: one card per day */}
+          <div className="mt-4 flex flex-col gap-3 md:hidden">
+            <div className="flex items-center gap-2 text-[13px] text-quiet">
+              <span>Sort by</span>
+              <select
+                value={sortKey}
+                onChange={(e) => {
+                  setSortKey(e.target.value as SortKey)
+                  setSortDirection(e.target.value === "date" ? "descending" : "ascending")
+                }}
+                className="h-8 rounded-lg border border-line bg-white px-2 text-ink"
+              >
+                {COLUMNS.map((col) => (
+                  <option key={col.key} value={col.key}>
+                    {col.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => setSortDirection((d) => (d === "ascending" ? "descending" : "ascending"))}
+                className="h-8 cursor-pointer rounded-lg border border-line px-2.5 text-ink hover:bg-tint"
+              >
+                {sortDirection === "ascending" ? "↑ Asc" : "↓ Desc"}
+              </button>
             </div>
 
-            {/* Mobile cards */}
-            <div className="md:hidden space-y-3">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground pb-2">
-                <span>sort by:</span>
-                <select
-                  value={sortKey}
-                  onChange={(e) => {
-                    setSortKey(e.target.value as SortKey)
-                    setSortDirection(e.target.value === "date" ? "descending" : "ascending")
-                  }}
-                  className="bg-muted border border-border rounded px-2 py-1 text-foreground text-xs"
-                >
-                  {COLUMNS.map(col => (
-                    <option key={col.key} value={col.key}>{col.label}</option>
-                  ))}
-                </select>
-                <button
-                  onClick={() => setSortDirection(d => d === "ascending" ? "descending" : "ascending")}
-                  className="px-2 py-1 border border-border rounded text-xs hover:bg-muted/50 transition-colors"
-                >
-                  {sortDirection === "ascending" ? "↑ Asc" : "↓ Desc"}
-                </button>
-              </div>
-
-              {groups.map((g) => (
-                <div key={g.date ?? "all"} className="rounded-lg border border-border bg-muted/5">
-                  {g.date !== null && (
-                    <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-border px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                      <span className="truncate">
-                        {dayHeading(g.date)}
-                        {g.places.length > 0 && <span className="text-muted-foreground/50"> · {g.places.join(", ")}</span>}
-                      </span>
-                      <span className="shrink-0 tabular-nums"><SignedAmount value={g.net} /></span>
-                    </div>
-                  )}
-                  <ul className="divide-y divide-border/40">
-                    {g.items.map((exp) => (
-                      <li key={exp.id} className="px-3 py-2">
-                        <div className="flex items-baseline justify-between gap-3">
-                          <span className="flex min-w-0 items-center gap-2 text-sm text-foreground">
-                            <span
-                              className="h-1.5 w-1.5 shrink-0 rounded-full"
-                              style={{ backgroundColor: categoryColorMap[exp.category] || "oklch(0.6 0.1 200)" }}
-                              title={exp.category}
-                            />
-                            <span className="truncate">{exp.expense || "—"}</span>
-                          </span>
-                          <span className="shrink-0 font-mono text-sm tabular-nums"><PriceCell exp={exp} /></span>
+            {groups.map((g) => (
+              <div key={g.date ?? "all"} className="rounded-xl border border-line">
+                {g.date !== null && (
+                  <div className="flex items-baseline justify-between gap-3 border-b border-hairline px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-quiet">
+                    <span className="truncate">
+                      {dayHeading(g.date)}
+                      {g.places.length > 0 && <span className="font-normal normal-case tracking-normal text-faint"> · {g.places.join(", ")}</span>}
+                    </span>
+                    <span className="shrink-0 text-[12px] tracking-normal tabular-nums">
+                      <SignedAmount value={g.net} />
+                    </span>
+                  </div>
+                )}
+                <ul className="m-0 list-none divide-y divide-hairline p-0">
+                  {g.items.map((exp) => (
+                    <li key={exp.id} className="px-4 py-2.5">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="flex min-w-0 items-center gap-2 text-ink">
+                          <span
+                            className="size-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: categoryColorMap[exp.category] || "oklch(0.6 0.1 200)" }}
+                            title={exp.category}
+                          />
+                          <span className="truncate">{exp.expense || "—"}</span>
+                        </span>
+                        <span className="shrink-0 tabular-nums">
+                          <PriceCell exp={exp} />
+                        </span>
+                      </div>
+                      {(g.date === null || exp.dateEnd || exp.notes) && (
+                        <div className="mt-0.5 pl-3.5 text-xs text-quiet">
+                          {(g.date === null || exp.dateEnd) && (
+                            <span>
+                              <ExpenseDateCell date={exp.date} dateEnd={exp.dateEnd} />
+                              {g.date === null && exp.location && ` · ${exp.location}`}
+                            </span>
+                          )}
+                          {exp.notes && <span className="block text-faint">{exp.notes}</span>}
                         </div>
-                        {(g.date === null || exp.dateEnd || exp.notes) && (
-                          <div className="mt-0.5 pl-3.5 text-xs text-muted-foreground">
-                            {(g.date === null || exp.dateEnd) && (
-                              <span>
-                                <ExpenseDateCell date={exp.date} dateEnd={exp.dateEnd} />
-                                {g.date === null && exp.location && ` · ${exp.location}`}
-                              </span>
-                            )}
-                            {exp.notes && <span className="block text-muted-foreground/80">{exp.notes}</span>}
-                          </div>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-
-              <div className="border-t-2 border-border pt-3 flex justify-between items-center">
-                <span className="font-bold text-foreground text-sm">
-                  {showingFiltered ? `Filtered (${filtered.length})` : `Net (${filtered.length})`}
-                </span>
-                <span className="font-bold font-mono tabular-nums">
-                  <SignedAmount value={filteredNet} />
-                </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </div>
+            ))}
+
+            <div className="flex items-center justify-between border-t border-line pt-3">
+              <span className="font-semibold">{showingFiltered ? `Filtered (${filtered.length})` : `Net (${filtered.length})`}</span>
+              <span className="font-semibold tabular-nums">
+                <SignedAmount value={filteredNet} />
+              </span>
             </div>
-          </>
-        )}
-      </main>
-    </div>
+          </div>
+        </>
+      )}
+    </>
   )
 }

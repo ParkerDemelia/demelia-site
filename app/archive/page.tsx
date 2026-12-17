@@ -19,7 +19,7 @@ export default async function ArchivePage() {
 
       <main className="mx-auto max-w-[760px] px-4 pb-16 pt-10 sm:px-10">
         <SectionTitle as="h1">Archive</SectionTitle>
-        <p className="mt-2 text-[15px] text-quiet">Everything I&apos;ve made: essays, videos, episodes and van updates, newest first.</p>
+        <p className="mt-2 text-[15px] text-quiet">Everything I&apos;ve made: essays, videos, episodes and projects, newest first.</p>
 
         <ArchiveList items={items} />
 

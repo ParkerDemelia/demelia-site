@@ -17,8 +17,12 @@ export function parseTitle(pathname: string) {
 }
 
 export async function getEpisodes(): Promise<Episode[]> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return []
-  const { blobs } = await list({ prefix: "episodes/", limit: 1000 })
+  // Vercel's newer Blob setup gives BLOB_STORE_ID (signed in with the deployment's OIDC token); older ones a read-write token
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) return []
+  const { blobs } = await list({ prefix: "episodes/", limit: 1000 }).catch((e) => {
+    console.error("Blob list failed:", e)
+    return { blobs: [] as Awaited<ReturnType<typeof list>>["blobs"] }
+  })
   return blobs
     .filter((b) => b.size > 0)
     .map((b) => ({ id: b.pathname, title: parseTitle(b.pathname), url: b.url, date: b.uploadedAt.toISOString(), size: b.size }))

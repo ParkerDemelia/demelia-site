@@ -1,6 +1,7 @@
 ---
 title: ¡JuegaEspanol!
 description: Learn Spanish with JuegaEspanol.
+date: 2026-11
 link: https://www.juegaespanol.com/
 logo: juegaespanol-icon.svg
 tagline:

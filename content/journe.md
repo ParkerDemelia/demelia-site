@@ -3,6 +3,12 @@ van: 1997 Ford E350 Club Wagon
 bought: 2026-07-18
 price: 2000
 odometer_start: 108067
+# The JOURNE card on the home page: the first photo is the big one, the next three sit under it. "file|caption"
+home:
+  - plate.jpg|JOURNE
+  - van.jpg|the van
+  - panel.jpeg|the build
+  - food.jpeg|made dinner
 ---
 
 it took me 5 days on the road in my cramped subaru legacy to decide i was going to buy a van. it took me less than 2 weeks to buy one. i didn't even see it before i pulled the trigger. 
@@ -44,6 +50,7 @@ we woke up with cold food from the fridge, water to brush teeth, and wifi to che
 
 {spent: 267.68}
 {miles: 80}
+{nights: 2}
 
 10/10 WHAT'S NEXT?
 
@@ -60,4 +67,6 @@ this trip helped me find everything i'd need to change before this can become a 
 %%camera roll
 van.jpg|the van
 panel.jpeg|the build
+power.jpeg|power day
+jugs.jpeg|fresh and gray water
 %%

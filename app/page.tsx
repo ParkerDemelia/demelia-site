@@ -5,19 +5,21 @@ import { getAbout } from "@/lib/about"
 import { getBackpacking } from "@/lib/backpacking"
 import { getClients } from "@/lib/clients"
 import { getEpisodes } from "@/lib/audio"
-import { getBuild } from "@/lib/build"
+import { HEALTHY_HABITAT, getHealthyHabitat } from "@/lib/healthy-habitat"
+import { getHits } from "@/lib/hits"
+import { getGear } from "@/lib/gear"
 import { getJourne } from "@/lib/journe"
 import { getVanSpend } from "@/lib/van-spend"
 import { getPosts } from "@/lib/posts"
-import { mediaType } from "@/lib/vault"
 import { Header } from "@/components/site/header"
 import { Footer } from "@/components/site/footer"
 import { PdMark } from "@/components/site/pd-mark"
 import { SectionNav } from "@/components/site/section-nav"
 import { PodcastPlayer } from "@/components/site/podcast-player"
 import { EmailSignup } from "@/components/site/email-signup"
+import { GearCard } from "@/components/site/gear-card"
 import { Placeholder, SectionTitle } from "@/components/site/section-title"
-import { EMAIL, PODCAST_URL, SOCIALS, eyebrow } from "@/components/site/site-config"
+import { EMAIL, PODCAST_URL, YOUTUBE_URL, eyebrow } from "@/components/site/site-config"
 
 // Substack posts, podcast episodes and Notion expenses are fetched — refresh hourly.
 export const revalidate = 3600
@@ -27,7 +29,9 @@ const SECTIONS = [
   { id: "backpacking", label: "Backpacking" },
   { id: "work", label: "Freelance" },
   { id: "podcast", label: "Podcast" },
+  { id: "videos", label: "Videos" },
   { id: "journe", label: "JOURNE" },
+  { id: "gear", label: "Gear" },
   { id: "blog", label: "Writing" },
 ]
 
@@ -48,23 +52,23 @@ export default async function HomePage() {
   const trip = getBackpacking()
   const clients = getClients().slice(0, 3)
   const journe = getJourne()
-  const build = getBuild()
-  const [episodes, posts, spend] = await Promise.all([
+  const hits = getHits()
+  // Gear: four picks from content/gear.md, stickered ones ({FAVORITE}, {ESSENTIAL}…) first
+  const gearItems = getGear().filter((g) => g.kind === "products").flatMap((g) => g.items)
+  const gear = [...gearItems.filter((g) => g.tags.length), ...gearItems.filter((g) => !g.tags.length)].slice(0, 4)
+  const [episodes, habitat, posts, spend] = await Promise.all([
     getEpisodes().catch(() => []),
+    getHealthyHabitat(),
     getPosts(),
     getVanSpend(),
   ])
 
-  // Build progress counts every checkbox job in content/build.md (not "Came with it" or "Someday").
-  const jobs = build.systems.flatMap((s) => s.jobs)
-  const done = jobs.filter((j) => j.done)
-  const open = jobs.filter((j) => !j.done)
-  const progress = jobs.length ? Math.round((done.length / jobs.length) * 100) : 0
-  const todos = [...done.slice(-1), ...open.slice(0, 2)]
 
-  const video = journe.gallery.find((m) => mediaType(m.src)?.startsWith("video/"))
-  const photos = journe.gallery.filter((m) => mediaType(m.src)?.startsWith("image/")).slice(0, 2)
   const [latest, ...older] = episodes
+
+  // JOURNE card: the photos picked in journe.md's `home:`, the all-in cost, overnights ({nights: N} tags), and the newest story entry as a footnote
+  const [vanHero, ...vanPhotos] = journe.home
+  const lastEntry = journe.entries.at(-1)
 
   return (
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
@@ -91,7 +95,7 @@ export default async function HomePage() {
       <div className="mx-auto flex max-w-[1120px] flex-wrap gap-x-12 px-4 sm:px-10">
         <SectionNav sections={SECTIONS} />
 
-        <main className="min-w-0 flex-[999_1_600px]">
+        <main className="min-w-0 flex-[999_1_600px] min-[761px]:basis-0">
           <section id="about" className="scroll-mt-14 pb-12 pt-8 min-[761px]:scroll-mt-0 min-[761px]:pt-16">
             <div className="flex flex-wrap items-start gap-6 rounded-xl border border-line p-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -159,6 +163,9 @@ export default async function HomePage() {
                   ))}
                 </ul>
               )}
+              <Link href="/travel" className="mt-4 inline-block text-[13px] font-medium text-ink hover:text-subtle">
+                Read more →
+              </Link>
             </section>
           )}
 
@@ -204,15 +211,17 @@ export default async function HomePage() {
               })}
             </div>
 
-            <div className="relative mt-6 flex flex-wrap overflow-hidden rounded-xl border border-line bg-white">
+            {/* stacked: a short, wide crop; with room (container ≥ 560px): a square beside the text. Anchored bottom right, where Parker is. */}
+            <div className="@container relative mt-6">
+            <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-white @[560px]:flex-row">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/site/photographer.jpg"
                 alt="Parker photographing a historic house"
                 loading="lazy"
-                className="block aspect-[4/5] max-h-[400px] flex-[1_1_260px] object-cover object-[center_70%] sm:max-h-none sm:max-w-[320px]"
+                className="block aspect-[2/1] w-full object-cover object-[75%_84%] @[560px]:aspect-square @[560px]:w-[260px] @[560px]:flex-none"
               />
-              <div className="flex flex-[2_1_300px] flex-col justify-center gap-4 p-7">
+              <div className="flex flex-1 flex-col justify-center gap-4 p-7">
                 <div>
                   <h3 className={`m-0 text-xs ${eyebrow}`}>Hire me</h3>
                   <p className="mt-2 text-[15px] text-subtle">Need a site, upkeep, or photo and video? Let&apos;s talk.</p>
@@ -227,13 +236,14 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
+            </div>
           </section>
 
           <section id="podcast" className={section}>
             <div className="flex items-baseline justify-between gap-4">
               <SectionTitle>Podcast</SectionTitle>
               <a href={PODCAST_URL} className="text-[13px] text-quiet hover:text-ink">
-                audio.parkerdemelia.com →
+                All episodes →
               </a>
             </div>
             <p className={sub}>Recorded on the road.</p>
@@ -242,7 +252,12 @@ export default async function HomePage() {
               <PodcastPlayer title={latest.title} date={shortDate(latest.date)} src={latest.url} />
             ) : (
               <div className="mt-6 rounded-xl border border-line p-5 text-quiet">
-                New episodes soon. <a href={PODCAST_URL} className="font-medium text-ink">Listen at audio.parkerdemelia.com</a>
+                New episodes soon.{" "}
+                {habitat.length > 0 ? (
+                  "Until then, here's the earlier show."
+                ) : (
+                  <a href={PODCAST_URL} className="font-medium text-ink">Listen to past episodes</a>
+                )}
               </div>
             )}
 
@@ -258,94 +273,142 @@ export default async function HomePage() {
                 ))}
               </ul>
             )}
+
+            {habitat.length > 0 && (
+              <>
+                <div className="mt-8 flex items-baseline justify-between gap-4">
+                  <h3 className="m-0 text-[13px] font-medium text-quiet">Earlier: {HEALTHY_HABITAT.name}</h3>
+                  <a href={HEALTHY_HABITAT.spotify} {...external(HEALTHY_HABITAT.spotify)} className="text-[13px] text-quiet hover:text-ink">
+                    Spotify →
+                  </a>
+                </div>
+                <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {habitat.slice(0, 3).map((h) => (
+                    <VideoCard
+                      key={h.id}
+                      href={h.href}
+                      thumbnail={h.thumbnail}
+                      title={h.name}
+                      meta={[h.number && `#${h.number}`, shortDate(h.date)].filter(Boolean).join(" · ")}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </section>
 
+          {hits.hits.length > 0 && (
+            <section id="videos" className={section}>
+              <div className="flex items-baseline justify-between gap-4">
+                <SectionTitle>Videos</SectionTitle>
+                <a href={YOUTUBE_URL} {...external(YOUTUBE_URL)} className="text-[13px] text-quiet hover:text-ink">
+                  YouTube →
+                </a>
+              </div>
+              <p className={sub}>A few favorites from the channel.</p>
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {hits.hits.map((v) => (
+                  <VideoCard
+                    key={v.id}
+                    href={v.href}
+                    thumbnail={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}
+                    title={v.title}
+                    meta={[v.note, v.year].filter(Boolean).join(" · ")}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
           <section id="journe" className={section}>
-            {/* /journe, /build and /expenses still use the old theme, so nothing here links to them yet */}
-            <SectionTitle>JOURNE</SectionTitle>
+            {/* photos, latest entry and cost come from the same files as /journe (content/journe.md, build.md, Notion) */}
+            <div className="flex items-baseline justify-between gap-4">
+              <SectionTitle>JOURNE</SectionTitle>
+              <Link href="/journe" className="text-[13px] text-quiet hover:text-ink">
+                Read the story →
+              </Link>
+            </div>
             <p className={sub}>
               {journe.van ?? "The van"}
               {journe.bought &&
                 ` · van build since ${new Date(journe.bought).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}`}
             </p>
 
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-line p-5">
-                <div className="flex items-baseline justify-between">
-                  <h3 className="m-0 text-[13px] font-medium text-quiet">Build progress</h3>
-                  <span className="text-[22px] font-semibold tracking-[-0.02em]">{progress}%</span>
-                </div>
-                <div className="mt-3 h-1.5 rounded-full bg-hairline">
-                  <div className="h-1.5 rounded-full bg-ink" style={{ width: `${progress}%` }} />
-                </div>
-                <ul className="mt-4 flex list-none flex-col gap-2 p-0 text-[13px]">
-                  {todos.map((t) => (
-                    <li key={t.name} className={`flex items-center gap-2 ${t.done ? "text-faint" : ""}`}>
-                      <span
-                        aria-hidden="true"
-                        className={`size-3.5 flex-none rounded ${t.done ? "bg-ink" : "border border-faint"}`}
-                      />
-                      {t.done ? <s>{t.name}</s> : t.name}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-xl border border-line p-5">
-                <div className="flex items-baseline justify-between">
-                  <h3 className="m-0 text-[13px] font-medium text-quiet">Spent so far</h3>
-                  <span className="text-[22px] font-semibold tracking-[-0.02em]">{usd(spend.total)}</span>
-                </div>
-                <div className="mt-3 flex h-1.5 gap-[3px]">
-                  {spend.lines.map((l, i) => (
-                    <div
-                      key={l.label}
-                      className={`rounded-full ${["bg-ink", "bg-quiet", "bg-rule"][i]}`}
-                      style={{ flex: Math.max(l.amount ?? 0, spend.total * 0.02) || 1 }}
+            <Link href="/journe" className="@container group mt-6 block overflow-hidden rounded-xl border border-line hover:border-rule">
+              <div className="flex flex-col @[420px]:flex-row">
+                {vanHero && (
+                  // the photo fills whatever height the text side is, so its top (sky reflection) gets cut first
+                  <div className="relative aspect-[4/3] w-full @[420px]:aspect-auto @[420px]:w-[36%] @[420px]:max-w-[220px] @[420px]:flex-none">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={vanHero.src}
+                      alt={vanHero.caption ?? "The van"}
+                      loading="lazy"
+                      className="absolute inset-0 size-full object-cover object-[center_72%] @[420px]:object-[center_63%]"
                     />
-                  ))}
-                </div>
-                <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-[13px]">
-                  {spend.lines.map((l) => (
-                    <div key={l.label} className="contents">
-                      <dt>{l.label}</dt>
-                      <dd className={`m-0 tabular-nums ${l.amount == null ? "text-faint" : ""}`}>{l.amount == null ? "—" : usd(l.amount)}</dd>
+                  </div>
+                )}
+                <div className="flex flex-1 flex-col gap-5 p-6">
+                  <p className="m-0 text-[15px] leading-relaxed text-subtle">
+                    Bought a van sight unseen, tore it apart, and I&apos;m building it into somewhere to live and work on the road.
+                  </p>
+                  <div className="flex flex-wrap gap-x-8 gap-y-3">
+                    <div>
+                      <span className="block text-[13px] text-quiet">All in</span>
+                      <span className="text-[20px] font-semibold tracking-[-0.02em] tabular-nums">{usd(spend.total)}</span>
                     </div>
-                  ))}
-                </dl>
+                    <div>
+                      <span className="block text-[13px] text-quiet">Overnights</span>
+                      <span className="text-[20px] font-semibold tracking-[-0.02em] tabular-nums">{journe.totalNights}</span>
+                    </div>
+                  </div>
+                  <div className="mt-auto flex items-baseline justify-between gap-4 border-t border-hairline pt-4 text-[13px]">
+                    {lastEntry ? (
+                      <span className="min-w-0 truncate text-quiet">
+                        Latest: <span className="text-ink first-letter:uppercase">{lastEntry.title.toLowerCase().replace(/^./, (c) => c.toUpperCase())}</span>
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="shrink-0 font-medium text-ink group-hover:text-subtle">Read the story →</span>
+                  </div>
+                </div>
               </div>
-            </div>
+            </Link>
 
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {video ? (
-                <video src={video.src} controls preload="metadata" className="col-span-2 aspect-[16/10] w-full rounded-xl border border-line bg-black object-cover sm:col-span-1" />
-              ) : (
-                <a
-                  href={SOCIALS.find((s) => s.label === "YouTube")!.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="col-span-2 flex aspect-[16/10] items-center justify-center gap-2 rounded-xl border border-line text-xs text-quiet hover:border-rule sm:col-span-1"
-                >
-                  <Play aria-hidden="true" className="size-3.5 text-ink" fill="currentColor" />
-                  Video
-                </a>
-              )}
-              {[0, 1].map((i) =>
-                photos[i] ? (
+            {vanPhotos.length > 0 && (
+              <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+                {vanPhotos.slice(0, 3).map((p) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    key={i}
-                    src={photos[i].src}
-                    alt={photos[i].caption ?? "The van"}
+                    key={p.src}
+                    src={p.src}
+                    alt={p.caption ?? "The van"}
                     loading="lazy"
-                    className="aspect-[16/10] w-full rounded-xl object-cover"
+                    className={`aspect-square w-full rounded-xl object-cover ${/van\.jpg/.test(p.src) ? "object-[center_75%]" : ""}`}
                   />
-                ) : (
-                  <Placeholder key={i} label="Van photo" className="aspect-[16/10] rounded-xl bg-tint" />
-                ),
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </section>
+
+          {gear.length > 0 && (
+            <section id="gear" className={section}>
+              <div className="flex items-baseline justify-between gap-4">
+                <SectionTitle>Gear</SectionTitle>
+                <Link href="/gear" className="text-[13px] text-quiet hover:text-ink">
+                  All gear →
+                </Link>
+              </div>
+              <p className={sub}>What I carry and would buy again.</p>
+              <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
+                {gear.map((item) => (
+                  <GearCard key={item.href} item={item} />
+                ))}
+              </div>
+              <p className="mt-5 text-[12px] text-faint">Some of these are affiliate links: they cost you nothing extra and help support the site.</p>
+            </section>
+          )}
 
           <section id="blog" className={`${section} pb-16`}>
             <div className="flex items-baseline justify-between gap-4">
@@ -390,5 +453,22 @@ export default async function HomePage() {
 
       <Footer />
     </div>
+  )
+}
+
+// A YouTube thumbnail with a play badge, the title and one quiet line under it. Opens on YouTube.
+function VideoCard({ href, thumbnail, title, meta }: { href: string; thumbnail: string; title: string; meta?: string }) {
+  return (
+    <a href={href} {...external(href)} className="group block min-w-0">
+      <div className="relative overflow-hidden rounded-xl bg-tint">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={thumbnail} alt="" loading="lazy" className="aspect-video w-full object-cover transition-opacity group-hover:opacity-90" />
+        <span className="absolute bottom-2.5 left-2.5 flex size-8 items-center justify-center rounded-full bg-white/90 text-ink">
+          <Play aria-hidden="true" className="size-3.5 translate-x-px fill-current" />
+        </span>
+      </div>
+      <p className="m-0 mt-2.5 text-[15px] font-medium leading-snug text-ink group-hover:text-subtle">{title}</p>
+      {meta && <p className="m-0 mt-0.5 text-[13px] text-faint">{meta}</p>}
+    </a>
   )
 }

@@ -1,6 +1,7 @@
 ---
 title: simple budget tracker
 description: how i track my budget while traveling
+date: 2026-01
 link: https://github.com/ParkerDemelia/data-tracking
 logo:
 tagline:

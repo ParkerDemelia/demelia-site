@@ -9,11 +9,17 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // /explore was folded into the home page; /juegaespanol is now a case study under /work
+  // /explore was folded into the home page; /juegaespanol is now a case study under /work; /build is part of /journe
   async redirects() {
     return [
       { source: "/explore", destination: "/", permanent: true },
       { source: "/juegaespanol", destination: "/work/juegaespanol", permanent: true },
+      // the build recap now lives on /journe
+      { source: "/build", destination: "/journe#build", permanent: false },
+      // retired with their content files (Dec 2026)
+      { source: "/bio", destination: "/", permanent: false },
+      { source: "/esp", destination: "/", permanent: false },
+      { source: "/antigua", destination: "/work", permanent: false },
     ]
   },
   // audio.parkerdemelia.com serves /audio (add the domain to this Vercel project to turn it on)

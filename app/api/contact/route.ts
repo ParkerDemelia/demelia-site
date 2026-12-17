@@ -4,7 +4,7 @@ import { sendEmail, validEmail } from "@/lib/resend"
 // The /work "Hire me" form. Emails CONTACT_TO (default Parker) from CONTACT_FROM, which must be an
 // address on a domain verified in Resend; reply-to is the sender so you can just hit reply.
 const TO = process.env.CONTACT_TO ?? "parker.demelia@gmail.com"
-const FROM = process.env.CONTACT_FROM ?? "Parker Demelia site <onboarding@resend.dev>"
+const FROM = process.env.CONTACT_FROM ?? "parkerdemelia.com <hello@parkerdemelia.com>"
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "")
 
