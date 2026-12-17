@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { Button, Input } from "@/components/audio/ui"
 import { RichTextEditor, SAVE_LABEL, useAutosave } from "@/components/admin/rich-text"
 import { MODELS, transcribe, type Model, type Progress } from "@/components/admin/transcribe"
+import { claudePrompt, parseClaudeReply } from "@/components/admin/claude-prompt"
 
 type Episode = {
   id: number
@@ -15,6 +16,7 @@ type Episode = {
   url: string
   notes: string
   takeaways: string
+  summary: string
   youtubeUrl: string
   transcript: string
   hidden: boolean
@@ -37,6 +39,9 @@ export function EpisodeEditor({ episode: initial, site }: { episode: Episode; si
   const [model, setModel] = useState<Model>(MODELS[0].id)
   const [progress, setProgress] = useState<Progress | null>(null)
   const [busy, setBusy] = useState(false)
+  const [pasting, setPasting] = useState(false)
+  const [reply, setReply] = useState("")
+  const [manual, setManual] = useState("")
   const stop = useRef<AbortController | null>(null)
   const { save, queue, flush } = useAutosave<{ slug: string }>(`/api/admin/episodes/${initial.id}`, (row) =>
     setEp((e) => ({ ...e, slug: row.slug })),
@@ -63,6 +68,32 @@ export function EpisodeEditor({ episode: initial, site }: { episode: Episode; si
       setProgress(null)
       stop.current = null
     }
+  }
+
+  // Copy for Claude: copies a prompt plus the transcript to paste into claude.ai; Claude's reply is pasted back
+  // into the box that opens, and split into the transcript, summary and takeaways (saved like any other edit).
+  async function copyForClaude() {
+    const prompt = claudePrompt(ep.title, ep.transcript)
+    setReply("")
+    setPasting(true)
+    try {
+      await navigator.clipboard.writeText(prompt)
+      setManual("")
+      setNote("Copied. Paste it into Claude, then paste Claude's whole reply into the box under the transcript.")
+    } catch {
+      // Clipboard blocked (e.g. the tab isn't focused): show the prompt to copy by hand
+      setManual(prompt)
+      setNote("Couldn't reach the clipboard: copy the prompt from the box under the transcript.")
+    }
+  }
+
+  function applyReply() {
+    const parsed = parseClaudeReply(reply)
+    if (!parsed) return setNote("That reply is missing a part (SUMMARY, TAKEAWAYS or TRANSCRIPT). Paste Claude's whole reply.")
+    update(parsed, true)
+    setPasting(false)
+    setReply("")
+    setNote("Saved Claude's transcript, summary and takeaways. Read them through before sharing.")
   }
 
   async function weekly() {
@@ -104,6 +135,16 @@ export function EpisodeEditor({ episode: initial, site }: { episode: Episode; si
           <RichTextEditor initialHtml={ep.notes} onChange={(html) => update({ notes: html })} onNote={setNote} placeholder="Show notes…" />
         </div>
 
+        <h2 className="mt-8 text-sm font-semibold">Summary</h2>
+        <p className="mt-1 text-xs text-neutral-500">Two sentences, shown right under the player on the episode page.</p>
+        <textarea
+          value={ep.summary}
+          onChange={(e) => update({ summary: e.target.value })}
+          rows={3}
+          placeholder="What this episode is about, in two sentences."
+          className={`${area} mt-3`}
+        />
+
         <h2 className="mt-8 text-sm font-semibold">Key takeaways</h2>
         <p className="mt-1 text-xs text-neutral-500">One per line. They become a list on the episode page and in the weekly email.</p>
         <textarea
@@ -139,10 +180,14 @@ export function EpisodeEditor({ episode: initial, site }: { episode: Episode; si
                 {ep.transcript ? "Transcribe again" : "Transcribe"}
               </Button>
             )}
+            <Button size="sm" onClick={copyForClaude} disabled={!ep.transcript.trim() || !!progress}>
+              Copy for Claude
+            </Button>
           </div>
         </div>
         <p className="mt-1 text-xs text-neutral-500">
           Free: Whisper runs here in your browser, so keep this tab open. Roughly a few minutes per hour of audio with a GPU, longer without.
+          Then Copy for Claude copies a prompt with the transcript: paste it into Claude, and paste the reply back to get a tidier transcript (filler out, paragraphs and headings in, your words kept), the summary and takeaways.
         </p>
         {progress && (
           <div className="mt-3">
@@ -162,6 +207,40 @@ export function EpisodeEditor({ episode: initial, site }: { episode: Episode; si
           placeholder="Transcribe, or paste a transcript here."
           className={`${area} mt-3 font-mono text-xs`}
         />
+        {pasting && (
+          <div className="mt-4 rounded-md border border-neutral-200 bg-neutral-50 p-3">
+            {manual && (
+              <>
+                <p className="text-xs font-medium text-neutral-600">1. Copy this into Claude</p>
+                <textarea
+                  value={manual}
+                  readOnly
+                  rows={4}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className={`${area} mt-2 mb-4 font-mono text-xs`}
+                />
+              </>
+            )}
+            <p className="text-xs font-medium text-neutral-600">{manual ? "2. " : ""}Claude&apos;s reply</p>
+            <textarea
+              value={reply}
+              onChange={(e) => setReply(e.target.value)}
+              rows={6}
+              autoFocus
+              placeholder="Paste Claude's whole reply here (it starts with === SUMMARY ===)."
+              className={`${area} mt-2 font-mono text-xs`}
+            />
+            <div className="mt-2 flex gap-2">
+              <Button size="sm" onClick={applyReply} disabled={!reply.trim()}>
+                Use this reply
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setPasting(false)}>
+                Cancel
+              </Button>
+            </div>
+            <p className="mt-2 text-xs text-neutral-500">This replaces the transcript, summary and takeaways above.</p>
+          </div>
+        )}
       </div>
 
       <aside className="flex flex-col gap-4 text-sm lg:pt-10">

@@ -14,6 +14,7 @@ export type Episode = {
   slug?: string
   notes?: string | null
   takeaways?: string | null
+  summary?: string | null
   youtubeUrl?: string | null
   transcript?: string | null
 }
@@ -130,6 +131,7 @@ export const toEpisode = (r: Row): Episode => ({
   slug: r.slug,
   notes: r.notes,
   takeaways: r.takeaways,
+  summary: r.summary,
   youtubeUrl: r.youtubeUrl,
   transcript: r.transcript,
 })
