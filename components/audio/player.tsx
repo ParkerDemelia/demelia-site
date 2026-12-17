@@ -25,9 +25,12 @@ export function AudioPlayer({ episodes }: { episodes: Episode[] }) {
   const [duration, setDuration] = useState(0)
   const ep = episodes[current]
 
+  // on first load and on each episode switch, take what the <audio> already knows: the server-rendered
+  // element can load its metadata before React hydrates and attaches onLoadedMetadata
   useEffect(() => {
-    setTime(0)
-    setDuration(0)
+    const a = audio.current
+    setTime(a?.currentTime ?? 0)
+    setDuration(a && Number.isFinite(a.duration) ? a.duration : 0)
   }, [current])
 
   if (!ep) return <p className="text-center text-sm text-neutral-500">No episodes yet.</p>
@@ -60,6 +63,7 @@ export function AudioPlayer({ episodes }: { episodes: Episode[] }) {
           onPause={() => setPlaying(false)}
           onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
           onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+          onDurationChange={(e) => setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)}
           onEnded={() => current + 1 < episodes.length && pick(current + 1)}
         />
         <p className="text-center text-xs uppercase tracking-widest text-neutral-500">

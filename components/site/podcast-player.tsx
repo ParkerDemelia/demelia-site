@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Pause, Play } from "lucide-react"
 
 const clock = (s: number) => {
@@ -20,6 +20,15 @@ export function PodcastPlayer({ title, date, src }: { title: string; date: strin
   const [time, setTime] = useState(0)
   const [length, setLength] = useState(Number.NaN)
 
+  // the server-rendered <audio> can load its metadata before React hydrates and attaches
+  // onLoadedMetadata, so read whatever it already knows on mount
+  useEffect(() => {
+    const a = audio.current
+    if (!a) return
+    if (Number.isFinite(a.duration)) setLength(a.duration)
+    setTime(a.currentTime)
+  }, [])
+
   const toggle = () => {
     const a = audio.current
     if (!a) return
@@ -32,6 +41,8 @@ export function PodcastPlayer({ title, date, src }: { title: string; date: strin
     if (!a || !Number.isFinite(a.duration)) return
     const box = e.currentTarget.getBoundingClientRect()
     a.currentTime = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)) * a.duration
+    setTime(a.currentTime)
+    setLength(a.duration)
   }
 
   const pct = Number.isFinite(length) && length > 0 ? (time / length) * 100 : 0
@@ -46,6 +57,7 @@ export function PodcastPlayer({ title, date, src }: { title: string; date: strin
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setLength(e.currentTarget.duration)}
+        onDurationChange={(e) => setLength(e.currentTarget.duration)}
       />
       <button
         type="button"
