@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   alternates: { types: { "application/rss+xml": "/audio/feed.xml" } },
 }
 
-// Standalone page with its own look (see app/audio/layout.tsx). Episodes come from Vercel Blob (lib/audio.ts);
-// post new ones at /audio/upload.
+// Standalone page with its own look (see app/audio/layout.tsx). Episodes come from the episodes table (lib/audio.ts);
+// upload and edit them in /admin/episodes.
 export const revalidate = 60
 
 export default async function AudioPage() {

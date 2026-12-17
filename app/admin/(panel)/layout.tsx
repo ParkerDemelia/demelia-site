@@ -18,8 +18,14 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <Link href="/admin/posts" className="text-sm text-neutral-500 hover:text-neutral-950">
             Posts
           </Link>
+          <Link href="/admin/episodes" className="text-sm text-neutral-500 hover:text-neutral-950">
+            Episodes
+          </Link>
           <Link href="/admin/emails" className="text-sm text-neutral-500 hover:text-neutral-950">
             Email
+          </Link>
+          <Link href="/admin/pages" className="text-sm text-neutral-500 hover:text-neutral-950">
+            Pages
           </Link>
           <Link href="/admin/import" className="text-sm text-neutral-500 hover:text-neutral-950">
             Import

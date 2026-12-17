@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { index, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
+import { bigint, boolean, index, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
 
 // The site's own content (see docs/admin-plan.md). After a change here: `pnpm db:generate`, then `pnpm db:migrate`.
 
@@ -34,15 +34,24 @@ export const posts = pgTable(
 )
 
 // Audio stays in Blob; this holds what used to be encoded in the filename and content/podcast.md.
+// Podcast episodes. The audio file lives in Vercel Blob (blob_path / url); everything readers see about
+// an episode lives here and is edited in /admin/episodes. Hidden episodes stay out of /audio and the feed.
 export const episodes = pgTable("episodes", {
   id: serial("id").primaryKey(),
   blobPath: text("blob_path").notNull().unique(),
+  url: text("url").notNull().default(""),
+  size: bigint("size", { mode: "number" }).notNull().default(0),
+  slug: text("slug").notNull().default(""),
   title: text("title").notNull(),
   date: timestamp("date", { withTimezone: true }).notNull(),
   notes: text("notes"),
+  takeaways: text("takeaways"),
+  youtubeUrl: text("youtube_url"),
   transcript: text("transcript"),
   summary: text("summary"),
+  hidden: boolean("hidden").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 })
 
 // Emails sent to the list. Subscribers themselves live only in Resend.

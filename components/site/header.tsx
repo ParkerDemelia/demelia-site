@@ -5,7 +5,7 @@ import { eyebrow } from "./site-config"
 const NAV = [
   { label: "Work", href: "/work" },
   { label: "Journal", href: "/journal" },
-  { label: "Shelf", href: "/shelf" },
+  { label: "Gear", href: "/gear" },
   { label: "Archive", href: "/archive" },
 ] as const
 

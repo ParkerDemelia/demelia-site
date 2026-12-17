@@ -1,23 +1,23 @@
 import Link from "next/link"
 import ReactMarkdown from "react-markdown"
-import { Play } from "lucide-react"
 import { getAbout } from "@/lib/about"
 import { getBackpacking } from "@/lib/backpacking"
 import { getClients } from "@/lib/clients"
 import { getEpisodes } from "@/lib/audio"
 import { HEALTHY_HABITAT, getHealthyHabitat } from "@/lib/healthy-habitat"
 import { getHits } from "@/lib/hits"
-import { getGear } from "@/lib/gear"
 import { getJourne } from "@/lib/journe"
 import { getVanSpend } from "@/lib/van-spend"
-import { listPosts, postHref } from "@/lib/journal"
+import { dateLabel, listPosts, plainText, postHref } from "@/lib/journal"
+import { spectral } from "@/components/reading/article"
 import { Header } from "@/components/site/header"
 import { Footer } from "@/components/site/footer"
 import { PdMark } from "@/components/site/pd-mark"
 import { SectionNav } from "@/components/site/section-nav"
 import { PodcastPlayer } from "@/components/site/podcast-player"
 import { EmailSignup } from "@/components/site/email-signup"
-import { GearCard } from "@/components/site/gear-card"
+import { VideoCarousel } from "@/components/site/video-carousel"
+import { Shelf } from "@/components/reading/shelf"
 import { Placeholder, SectionTitle } from "@/components/site/section-title"
 import { EMAIL, PODCAST_URL, YOUTUBE_URL, eyebrow } from "@/components/site/site-config"
 
@@ -31,7 +31,6 @@ const SECTIONS = [
   { id: "podcast", label: "Podcast" },
   { id: "videos", label: "Videos" },
   { id: "journe", label: "JOURNE" },
-  { id: "gear", label: "Gear" },
   { id: "blog", label: "Writing" },
 ]
 
@@ -45,6 +44,20 @@ const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
 
+// The opening paragraphs of an entry as plain text, about 900 characters' worth
+function teaser(html: string) {
+  const out: string[] = []
+  let n = 0
+  for (const m of html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) {
+    const t = plainText(m[1])
+    if (!t) continue
+    out.push(t)
+    n += t.length
+    if (n > 900) break
+  }
+  return out
+}
+
 const external = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})
 
 export default async function HomePage() {
@@ -53,13 +66,11 @@ export default async function HomePage() {
   const clients = getClients().slice(0, 3)
   const journe = getJourne()
   const hits = getHits()
-  // Gear: four picks from content/gear.md, stickered ones ({FAVORITE}, {ESSENTIAL}…) first
-  const gearItems = getGear().filter((g) => g.kind === "products").flatMap((g) => g.items)
-  const gear = [...gearItems.filter((g) => g.tags.length), ...gearItems.filter((g) => !g.tags.length)].slice(0, 4)
-  const [episodes, habitat, posts, spend] = await Promise.all([
+  const [episodes, habitat, [latestEntry], books, spend] = await Promise.all([
     getEpisodes().catch(() => []),
     getHealthyHabitat(),
-    listPosts(["journal", "fiction"], { limit: 4 }),
+    listPosts(["journal"], { limit: 1 }),
+    listPosts(["fiction"], { limit: 24 }),
     getVanSpend(),
   ])
 
@@ -282,17 +293,16 @@ export default async function HomePage() {
                     Spotify →
                   </a>
                 </div>
-                <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  {habitat.slice(0, 3).map((h) => (
-                    <VideoCard
-                      key={h.id}
-                      href={h.href}
-                      thumbnail={h.thumbnail}
-                      title={h.name}
-                      meta={[h.number && `#${h.number}`, shortDate(h.date)].filter(Boolean).join(" · ")}
-                    />
-                  ))}
-                </div>
+                <VideoCarousel
+                  label={`${HEALTHY_HABITAT.name} episodes`}
+                  videos={habitat.map((h) => ({
+                    key: h.id,
+                    href: h.href,
+                    thumbnail: h.thumbnail,
+                    title: h.name,
+                    meta: [h.number && `#${h.number}`, shortDate(h.date)].filter(Boolean).join(" · "),
+                  }))}
+                />
               </>
             )}
           </section>
@@ -306,17 +316,16 @@ export default async function HomePage() {
                 </a>
               </div>
               <p className={sub}>A few favorites from the channel.</p>
-              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {hits.hits.map((v) => (
-                  <VideoCard
-                    key={v.id}
-                    href={v.href}
-                    thumbnail={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}
-                    title={v.title}
-                    meta={[v.note, v.year].filter(Boolean).join(" · ")}
-                  />
-                ))}
-              </div>
+              <VideoCarousel
+                label="Favorite videos"
+                videos={hits.hits.map((v) => ({
+                  key: v.id,
+                  href: v.href,
+                  thumbnail: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+                  title: v.title,
+                  meta: [v.note, v.year].filter(Boolean).join(" · "),
+                }))}
+              />
             </section>
           )}
 
@@ -392,24 +401,6 @@ export default async function HomePage() {
             )}
           </section>
 
-          {gear.length > 0 && (
-            <section id="gear" className={section}>
-              <div className="flex items-baseline justify-between gap-4">
-                <SectionTitle>Gear</SectionTitle>
-                <Link href="/gear" className="text-[13px] text-quiet hover:text-ink">
-                  All gear →
-                </Link>
-              </div>
-              <p className={sub}>What I carry and would buy again.</p>
-              <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
-                {gear.map((item) => (
-                  <GearCard key={item.href} item={item} />
-                ))}
-              </div>
-              <p className="mt-5 text-[12px] text-faint">Some of these are affiliate links: they cost you nothing extra and help support the site.</p>
-            </section>
-          )}
-
           <section id="blog" className={`${section} pb-16`}>
             <div className="flex items-baseline justify-between gap-4">
               <SectionTitle>Writing</SectionTitle>
@@ -417,17 +408,39 @@ export default async function HomePage() {
                 The journal →
               </Link>
             </div>
-            <ul className="mt-4 list-none p-0 text-[15px]">
-              {posts.map((p) => (
-                <li key={p.id}>
-                  <Link href={postHref(p)} className="flex justify-between gap-4 border-b border-hairline py-3 hover:text-subtle">
-                    <span className="font-medium">{p.title}</span>
-                    <span className="flex-none text-xs text-faint">{p.kind === "fiction" ? "Shelf" : "Journal"}</span>
+            {books.length > 0 && (
+              <div className="mt-5">
+                <div className="mb-2 flex items-baseline justify-between gap-4">
+                  <p className={`${eyebrow} text-[11px] text-faint`}>The shelf · short fiction</p>
+                  <Link href="/journal#shelf" className="text-[13px] text-quiet hover:text-ink">
+                    All stories →
                   </Link>
-                </li>
-              ))}
-            </ul>
-            <EmailSignup className="mt-6" />
+                </div>
+                <Shelf books={books} height="h-52" />
+              </div>
+            )}
+            {latestEntry ? (
+              // The newest journal entry as a teaser (no title): its opening fades out under the signup
+              <div className="mt-8">
+                <p className={`${eyebrow} text-[11px] text-faint`}>From the journal · {dateLabel(latestEntry.publishedAt)}</p>
+                <div className={`${spectral.className} relative mt-3 max-h-[19rem] overflow-hidden text-[17px] leading-[1.7] text-ink`}>
+                  {teaser(latestEntry.bodyHtml).map((t, i) => (
+                    <p key={i} className="m-0 mb-4">
+                      {t}
+                    </p>
+                  ))}
+                  <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-b from-white/0 via-white via-70% to-white" />
+                </div>
+                <div className="relative -mt-12 flex flex-col items-center gap-3">
+                  <EmailSignup className="w-full" />
+                  <Link href={postHref(latestEntry)} className="text-[13px] text-quiet hover:text-ink">
+                    Keep reading →
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <EmailSignup className="mt-6" />
+            )}
           </section>
         </main>
       </div>
@@ -447,22 +460,5 @@ export default async function HomePage() {
 
       <Footer />
     </div>
-  )
-}
-
-// A YouTube thumbnail with a play badge, the title and one quiet line under it. Opens on YouTube.
-function VideoCard({ href, thumbnail, title, meta }: { href: string; thumbnail: string; title: string; meta?: string }) {
-  return (
-    <a href={href} {...external(href)} className="group block min-w-0">
-      <div className="relative overflow-hidden rounded-xl bg-tint">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={thumbnail} alt="" loading="lazy" className="aspect-video w-full object-cover transition-opacity group-hover:opacity-90" />
-        <span className="absolute bottom-2.5 left-2.5 flex size-8 items-center justify-center rounded-full bg-white/90 text-ink">
-          <Play aria-hidden="true" className="size-3.5 translate-x-px fill-current" />
-        </span>
-      </div>
-      <p className="m-0 mt-2.5 text-[15px] font-medium leading-snug text-ink group-hover:text-subtle">{title}</p>
-      {meta && <p className="m-0 mt-0.5 text-[13px] text-faint">{meta}</p>}
-    </a>
   )
 }

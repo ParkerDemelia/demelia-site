@@ -19,7 +19,7 @@ export default function GearPage() {
 
   return (
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
-      <Header />
+      <Header active="Gear" />
 
       <main className="mx-auto max-w-[1120px] px-4 pb-16 pt-6 sm:px-10">
         <Link href="/" className="text-[13px] text-quiet hover:text-ink">

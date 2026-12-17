@@ -137,11 +137,10 @@ Each phase is its own PR.
    - Existing pages switched over: `/blog` redirects to the new pages, and the home page and `/archive` read from the database.
    - New feed: RSS.
 5. **Email.** The site's own signup form, the subscriber import, the composer, test sends, broadcasts and the email template. Supascribe is removed. **4 and 5 ship together**, so signups never land on two different lists.
-6. **Episodes in admin.** Move the upload over, edit details, retire `/audio/upload` and the dates in `podcast.md`.
-7. **Pages.** Edit page copy from `/admin`.
+6. **Episodes in admin.** Built: `/admin/episodes` (upload, title, date, show notes, key takeaways, YouTube link, hide), free in-browser Whisper transcripts, public `/audio/<slug>` pages, notes in the podcast feed. `/audio/upload` redirects to the admin; `/audio` signups join the one Newsletter list. Also the **weekly email** (Modern Wisdom style): a note, this week's episode with takeaways and listen links, then new writing, started from `/admin/emails` or an episode.
+7. **Pages.** Built: `/admin/pages` edits the markdown in `content/`; on the live site each save is a commit to main via `GITHUB_TOKEN` (Obsidian keeps working: pull to get the change).
 
 Later, not planned yet:
-- Transcripts. A free option is Cloudflare Workers AI Whisper; whisper.cpp on the Mac is free too.
 - Episode summaries.
 - The case-study / 101 idea.
 - Reader-chosen topics.
@@ -150,6 +149,6 @@ Later, not planned yet:
 ## Open questions for Parker
 
 1. **The composer.** Built in `/admin/emails` (phase 5), as assumed. Resend's dashboard still works for one-offs.
-2. **Pages.** Should they keep living as markdown in `content/`? If so, `/admin` edits would commit to GitHub, and Obsidian and the site would stay in sync. The other choice is moving them into the database, which takes Obsidian out of the loop for pages.
-3. **The shelf.** It has one book for now, maybe three with the poems. Should it be on the home page from the start, or only once there are a few more pieces?
+2. **Pages.** Markdown in `content/`, edited from `/admin` with commits to GitHub (decided 2026-12-17).
+3. **The shelf.** On the home page now, as spines above the journal list (decided 2026-12-17).
 4. **The domain.** The two Resend domains are parkerdemelia.com and juegaespanol.com; parkerdemelia.com can send (its inbound MX record failed, which only matters for receiving). Emails come from `Parker Demelia <hello@parkerdemelia.com>`, replies go to Parker's own address; set `NEWSLETTER_FROM` on Vercel to change the sender.
