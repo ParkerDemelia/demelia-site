@@ -48,7 +48,7 @@ function thumb(url: string) {
 
 // Keep the writing (text, quotes, lists, photos, links) and drop Substack's own widgets —
 // subscribe boxes, buttons, image-expand icons — since the site has its own subscribe form.
-function cleanPost(html: string) {
+export function cleanPost(html: string) {
   const stripped = html
     .replace(/<div class="subscription-widget-wrap[\s\S]*?<\/form><\/div><\/div>/g, "")
     .replace(/<p class="button-wrapper"[\s\S]*?<\/p>/g, "")
@@ -59,6 +59,8 @@ function cleanPost(html: string) {
     nonTextTags: ["script", "style", "textarea", "option", "noscript", "form", "button", "svg"],
     transformTags: {
       h1: "h2",
+      // Substack's pull quotes are <div class="pullquote">; keep them as quotes
+      div: (tagName, attribs) => ({ tagName: /\bpullquote\b/.test(attribs.class ?? "") ? "blockquote" : tagName, attribs: {} }),
       a: (tagName, attribs) => ({ tagName, attribs: { ...attribs, target: "_blank", rel: "noopener noreferrer" } }),
       img: (tagName, attribs) => ({ tagName, attribs: { ...attribs, loading: "lazy" } }),
     },
