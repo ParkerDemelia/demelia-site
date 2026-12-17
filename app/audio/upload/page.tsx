@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { upload } from "@vercel/blob/client"
+import { uploadPresigned } from "@vercel/blob/client"
 import { Button, Card, Input } from "@/components/audio/ui"
 
 const b64url = (s: string) =>
@@ -22,7 +22,7 @@ export default function AudioUploadPage() {
     setMsg("")
     setProgress(0)
     try {
-      await upload(`episodes/${Date.now()}__${b64url(title)}.${ext}`, file, {
+      await uploadPresigned(`episodes/${Date.now()}__${b64url(title)}.${ext}`, file, {
         access: "public",
         handleUploadUrl: "/api/audio/upload",
         clientPayload: form.get("password") as string,
@@ -32,7 +32,18 @@ export default function AudioUploadPage() {
       setMsg("Uploaded. It'll show on /audio within a minute.")
       formEl.reset()
     } catch (err) {
-      setMsg((err as Error).message)
+      // the library only says "Failed to retrieve the presigned URL"; ask the route for its actual reason
+      let reason = (err as Error).message
+      try {
+        const res = await fetch("/api/audio/upload", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ type: "blob.generate-presigned-url", payload: { pathname: "episodes/check.mp3", clientPayload: form.get("password"), multipart: false } }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok && data.error) reason = data.error
+      } catch {}
+      setMsg(reason)
     } finally {
       setProgress(null)
     }
