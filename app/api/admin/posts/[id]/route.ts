@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { eq } from "drizzle-orm"
 import { db, posts, type PostKind, type Spine } from "@/lib/db"
-import { cleanBody, KINDS, STATUSES, slugify, toDate, uniqueSlug } from "@/lib/admin/posts"
+import { cleanBody, KINDS, refreshSite, STATUSES, slugify, toDate, uniqueSlug } from "@/lib/admin/posts"
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : undefined)
 // a text field that can be cleared: "" or null clears it
@@ -39,10 +39,12 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   if (["published", "unlisted"].includes(status) && !(set.publishedAt ?? current.publishedAt)) set.publishedAt = new Date()
 
   const [row] = await db().update(posts).set(set).where(eq(posts.id, id)).returning()
+  refreshSite(current.status, row.status)
   return NextResponse.json(row)
 }
 
 export async function DELETE(_: Request, { params }: { params: { id: string } }) {
-  await db().delete(posts).where(eq(posts.id, Number(params.id)))
+  const [gone] = await db().delete(posts).where(eq(posts.id, Number(params.id))).returning({ status: posts.status })
+  refreshSite(gone?.status)
   return NextResponse.json({ ok: true })
 }

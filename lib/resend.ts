@@ -1,4 +1,4 @@
-// Resend helpers for the /work contact form (essay signups go to Substack; the /audio signup has its own route).
+// Resend helpers for the /work contact form. The email list is lib/newsletter.ts; the /audio signup has its own route.
 const API = "https://api.resend.com"
 
 export const validEmail = (v: unknown): v is string =>

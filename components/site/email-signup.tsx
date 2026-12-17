@@ -1,31 +1,62 @@
 "use client"
 
-import { useEffect } from "react"
-import Script from "next/script"
+import { useState } from "react"
+import { usePathname } from "next/navigation"
 
-// "Get new essays by email" → your Substack list (demelia.substack.com), so signups get every essay
-// Substack sends. It's the same Supascribe widget as components/subscribe-form.tsx: Substack bot-checks
-// its own API, so a plain form can't sign people up. The widget draws its own input and button;
-// .subscribe-embed in app/globals.css styles them (the .site rules give them the white-theme look).
-const EMBED_ID = "812866268181"
-const LOADER = "https://js.supascribe.com/v1/loader/ckLdCXAEpeMlx3kwMBzZDCtTl292.js"
-
-type SupascribeGlobal = { getWidget?: (id: string) => { refresh?: () => void } | undefined }
-
+// "Get new writing by email" → the Resend "Newsletter" segment, through /api/subscribe.
+// Emails go out when Parker sends one from /admin/emails; publishing a post never sends anything.
 export function EmailSignup({ className = "" }: { className?: string }) {
-  // The loader scans the page once; after a client-side navigation, ask it to draw this box again.
-  useEffect(() => {
-    const supascribe = (window as unknown as { Supascribe?: SupascribeGlobal }).Supascribe
-    supascribe?.getWidget?.(EMBED_ID)?.refresh?.()
-  }, [])
+  const path = usePathname()
+  const [email, setEmail] = useState("")
+  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle")
+  const [error, setError] = useState("")
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setState("sending")
+    const website = (new FormData(e.currentTarget).get("website") as string) || ""
+    const res = await fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, website, source: path }),
+    }).catch(() => null)
+    const data = await res?.json().catch(() => null)
+    if (res?.ok) return setState("done")
+    setError(data?.error || "Couldn't sign you up just now. Try again in a minute?")
+    setState("error")
+  }
 
   return (
     <div className={`max-w-[440px] ${className}`}>
-      <p className="m-0 text-xs font-medium text-subtle">Get new essays by email</p>
-      <div className="subscribe-embed mt-1 min-h-9">
-        <div data-supascribe-embed-id={EMBED_ID} data-supascribe-subscribe />
-      </div>
-      <Script src={LOADER} strategy="afterInteractive" />
+      <p className="m-0 text-xs font-medium text-subtle">Get new writing by email</p>
+      {state === "done" ? (
+        <p className="mt-2 text-[14px] text-ink">You&apos;re on the list. Thanks for reading.</p>
+      ) : (
+        <form onSubmit={submit} className="mt-1.5 flex flex-wrap gap-2">
+          {/* bots fill this in; people never see it */}
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+          <label htmlFor="signup-email" className="sr-only">
+            Email address
+          </label>
+          <input
+            id="signup-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="h-9 min-w-0 flex-[1_1_14rem] rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none placeholder:text-faint focus:border-rule"
+          />
+          <button
+            type="submit"
+            disabled={state === "sending"}
+            className="h-9 rounded-md bg-ink px-4 text-[13px] font-semibold text-white hover:bg-ink-soft disabled:opacity-60"
+          >
+            {state === "sending" ? "Signing up…" : "Subscribe"}
+          </button>
+          {state === "error" && <p className="m-0 w-full text-[13px] text-red-600">{error}</p>}
+        </form>
+      )}
     </div>
   )
 }

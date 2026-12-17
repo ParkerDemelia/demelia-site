@@ -5,7 +5,7 @@ import type { ArchiveItem, ArchiveType } from "@/lib/archive"
 
 const TABS: [string, ArchiveType | null][] = [
   ["All", null],
-  ["Essays", "Essay"],
+  ["Writing", "Writing"],
   ["Videos", "Video"],
   ["Podcast", "Podcast"],
   ["Projects", "Project"],
@@ -13,7 +13,7 @@ const TABS: [string, ArchiveType | null][] = [
 
 // Each type gets its own soft color: chips in the list, and the dot on its filter tab.
 const COLORS: Record<ArchiveType, { chip: string; dot: string }> = {
-  Essay: { chip: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500" },
+  Writing: { chip: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500" },
   Video: { chip: "bg-red-50 text-red-700", dot: "bg-red-500" },
   Podcast: { chip: "bg-pink-50 text-pink-700", dot: "bg-pink-500" },
   Project: { chip: "bg-sky-50 text-sky-700", dot: "bg-sky-500" },

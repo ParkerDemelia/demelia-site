@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache"
 import sanitizeHtml from "sanitize-html"
 import { and, eq, ne } from "drizzle-orm"
 import { db, posts, type PostKind, type PostStatus } from "@/lib/db"
@@ -51,4 +52,11 @@ export const toDate = (v: unknown) => {
   if (typeof v !== "string" || !v) return null
   const d = new Date(v)
   return Number.isNaN(d.getTime()) ? null : d
+}
+
+// Readers see published, scheduled and unlisted posts. When one of those changes (or a post stops being
+// one), refresh every page that may show it: the journal, the shelf, the home page, the archive, the feed.
+const SEEN = ["published", "scheduled", "unlisted"]
+export function refreshSite(...statuses: (string | null | undefined)[]) {
+  if (statuses.some((s) => s && SEEN.includes(s))) revalidatePath("/", "layout")
 }

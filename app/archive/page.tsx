@@ -7,7 +7,7 @@ import { SectionTitle } from "@/components/site/section-title"
 
 export const metadata = { title: "Archive — Parker Demelia" }
 
-// Substack, YouTube and the podcast feed are fetched — refresh hourly.
+// YouTube and the podcast feed are fetched — refresh hourly. Writing comes from the database.
 export const revalidate = 3600
 
 export default async function ArchivePage() {
@@ -19,7 +19,7 @@ export default async function ArchivePage() {
 
       <main className="mx-auto max-w-[760px] px-4 pb-16 pt-10 sm:px-10">
         <SectionTitle as="h1">Archive</SectionTitle>
-        <p className="mt-2 text-[15px] text-quiet">Everything I&apos;ve made: essays, videos, episodes and projects, newest first.</p>
+        <p className="mt-2 text-[15px] text-quiet">Everything I&apos;ve made: writing, videos, episodes and projects, newest first.</p>
 
         <ArchiveList items={items} />
 
