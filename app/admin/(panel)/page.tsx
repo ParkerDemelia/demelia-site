@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { count } from "drizzle-orm"
+import { count, isNotNull } from "drizzle-orm"
 import { Card } from "@/components/audio/ui"
 import { db, emails, episodes, posts } from "@/lib/db"
 
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic"
 // The admin home. Each section fills in as its phase lands (docs/admin-plan.md).
 const SECTIONS: { name: string; note: string; phase?: number; href?: string }[] = [
   { name: "Posts", note: "Journal and shelf: write, edit, publish.", href: "/admin/posts" },
-  { name: "Email", note: "Write to the list and send through Resend.", phase: 5 },
+  { name: "Email", note: "Write to the list and send through Resend.", href: "/admin/emails" },
   { name: "Episodes", note: "Upload and edit podcast episodes.", phase: 6 },
   { name: "Pages", note: "Edit page copy.", phase: 7 },
 ]
@@ -18,7 +18,7 @@ async function counts() {
     const [[p], [e], [m]] = await Promise.all([
       db().select({ n: count() }).from(posts),
       db().select({ n: count() }).from(episodes),
-      db().select({ n: count() }).from(emails),
+      db().select({ n: count() }).from(emails).where(isNotNull(emails.sentAt)),
     ])
     return { posts: p.n, episodes: e.n, emails: m.n }
   } catch (err) {

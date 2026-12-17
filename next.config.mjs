@@ -20,6 +20,10 @@ const nextConfig = {
       { source: "/bio", destination: "/", permanent: false },
       { source: "/esp", destination: "/", permanent: false },
       { source: "/antigua", destination: "/work", permanent: false },
+      // the Substack-fed blog became the journal (Dec 2026); /journal/<slug> forwards fiction to /shelf/<slug>
+      { source: "/blog", destination: "/journal", permanent: true },
+      { source: "/blog/a-foot-in-the-door", destination: "/shelf/a-foot-in-the-door", permanent: true },
+      { source: "/blog/:slug", destination: "/journal/:slug", permanent: true },
     ]
   },
   // audio.parkerdemelia.com serves /audio (add the domain to this Vercel project to turn it on)

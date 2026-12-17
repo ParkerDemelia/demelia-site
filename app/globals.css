@@ -634,31 +634,6 @@
 .post-body figcaption { margin-top: 0.5rem; font-size: 0.85em; color: var(--muted-foreground); }
 .post-body hr { border: 0; border-top: 1px solid var(--border); margin: 2.5em 0; }
 
-/* Supascribe subscribe form (components/subscribe-form.tsx) — overrides the dashboard theme so it matches the site */
-.subscribe-embed .custom-substack-widget { font-family: inherit !important; margin: 0 !important; max-width: none !important; border: 0 !important; background: none !important; padding: 0 !important; box-shadow: none !important; }
-.subscribe-embed .csw-container { display: flex !important; flex-wrap: wrap; gap: 0.5rem !important; background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
-.subscribe-embed .csw-container > div:first-child { flex: 1 1 14rem !important; min-width: 0; }
-.subscribe-embed .csw-container > div:last-child { flex: 0 0 auto !important; width: auto !important; }
-@media (max-width: 479px) {
-  .subscribe-embed .csw-container > div:last-child, .subscribe-embed button[type="submit"] { flex-basis: 100% !important; width: 100% !important; }
-}
-.subscribe-embed input[type="email"] {
-  width: 100% !important; height: auto !important; box-sizing: border-box;
-  border: 1px solid var(--border) !important; border-radius: 9999px !important;
-  background: var(--background) !important; color: var(--foreground) !important;
-  padding: 0.5rem 1rem !important; font-size: 0.875rem !important; line-height: 1.25rem !important;
-  box-shadow: none !important; outline: none;
-}
-.subscribe-embed input[type="email"]::placeholder { color: var(--muted-foreground) !important; }
-.subscribe-embed input[type="email"]:focus { border-color: color-mix(in oklch, var(--foreground) 40%, transparent) !important; }
-.subscribe-embed button[type="submit"] {
-  height: auto !important; border: 0 !important; border-radius: 9999px !important;
-  background: var(--foreground) !important; color: var(--background) !important;
-  padding: 0.5rem 1rem !important; font-size: 0.875rem !important; line-height: 1.25rem !important; font-weight: 500 !important;
-  cursor: pointer; transition: opacity 0.2s ease;
-}
-.subscribe-embed button[type="submit"]:hover { opacity: 0.85; }
-.subscribe-embed button[type="submit"]:disabled { opacity: 0.6; cursor: default; }
 
 /* ── Redesign: white theme (.site wraps /, /work, /archive) ─────────────── */
 @theme {
@@ -701,23 +676,15 @@
 html:has(.site),
 html:has(.site) body { background: #ffffff; }
 .site a { text-decoration: none; }
-/* the Substack signup widget in the white theme: 8px corners and 36px controls like the shadcn Input/Button */
-.site .subscribe-embed input[type="email"] {
-  height: 36px !important; border-radius: 8px !important; padding: 0 12px !important;
-  font-size: 14px !important; background: #ffffff !important;
-}
-.site .subscribe-embed input[type="email"]:focus { border-color: #a3a3a3 !important; outline: none; box-shadow: 0 0 0 3px rgb(163 163 163 / 0.3) !important; }
-.site .subscribe-embed button[type="submit"] {
-  height: 36px !important; border-radius: 8px !important; padding: 0 14px !important; font-size: 13px !important;
-}
 
-/* ── Reading view (components/reading/article.tsx, the admin editor, later /journal and /shelf) ──
+/* ── Reading view (components/reading/article.tsx, the admin editor, /journal and /shelf) ──
    Modeled on the Substack post page: a serif body (Spectral, set by the component), bold system-sans
    titles, ~680px column, generous size and spacing. Gold instead of Substack's orange. */
 .reading { color: #0a0a0a; }
 .reading-title { font-family: "SF Pro Display", -apple-system, system-ui, "Segoe UI", sans-serif; font-weight: 700; font-size: 2.25rem; line-height: 1.15; letter-spacing: -0.01em; }
 .reading-subtitle { margin-top: 0.6rem; font-family: "SF Pro Display", -apple-system, system-ui, sans-serif; font-size: 1.25rem; line-height: 1.4; color: #737373; }
 .reading-byline { margin: 1.5rem 0 2rem; padding: 0.9rem 0; display: flex; align-items: center; gap: 0.75rem; border-block: 1px solid #e5e5e5; font-family: -apple-system, system-ui, sans-serif; font-size: 0.8125rem; color: #737373; }
+.reading-tags { margin-bottom: 0.6rem; font-family: -apple-system, system-ui, sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #C7861A; }
 .reading-body { font-size: 1.1875rem; line-height: 1.65; color: #262626; }
 .reading-body > * + * { margin-top: 1.2em; }
 .reading-body p:empty::before { content: "\00a0"; }

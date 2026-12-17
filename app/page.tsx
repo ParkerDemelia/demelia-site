@@ -10,7 +10,7 @@ import { getHits } from "@/lib/hits"
 import { getGear } from "@/lib/gear"
 import { getJourne } from "@/lib/journe"
 import { getVanSpend } from "@/lib/van-spend"
-import { getPosts } from "@/lib/posts"
+import { listPosts, postHref } from "@/lib/journal"
 import { Header } from "@/components/site/header"
 import { Footer } from "@/components/site/footer"
 import { PdMark } from "@/components/site/pd-mark"
@@ -21,7 +21,7 @@ import { GearCard } from "@/components/site/gear-card"
 import { Placeholder, SectionTitle } from "@/components/site/section-title"
 import { EMAIL, PODCAST_URL, YOUTUBE_URL, eyebrow } from "@/components/site/site-config"
 
-// Substack posts, podcast episodes and Notion expenses are fetched — refresh hourly.
+// Podcast episodes and Notion expenses are fetched — refresh hourly; posts come from the database.
 export const revalidate = 3600
 
 const SECTIONS = [
@@ -59,7 +59,7 @@ export default async function HomePage() {
   const [episodes, habitat, posts, spend] = await Promise.all([
     getEpisodes().catch(() => []),
     getHealthyHabitat(),
-    getPosts(),
+    listPosts(["journal", "fiction"], { limit: 4 }),
     getVanSpend(),
   ])
 
@@ -413,23 +413,17 @@ export default async function HomePage() {
           <section id="blog" className={`${section} pb-16`}>
             <div className="flex items-baseline justify-between gap-4">
               <SectionTitle>Writing</SectionTitle>
-              <Link href="/archive" className="text-[13px] text-quiet hover:text-ink">
-                Full archive →
+              <Link href="/journal" className="text-[13px] text-quiet hover:text-ink">
+                The journal →
               </Link>
             </div>
             <ul className="mt-4 list-none p-0 text-[15px]">
-              {posts.slice(0, 4).map((p) => (
-                <li key={p.slug}>
-                  {/* the post on Substack, not /blog/<slug> (old theme) */}
-                  <a
-                    href={p.substackUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex justify-between gap-4 border-b border-hairline py-3 hover:text-subtle"
-                  >
+              {posts.map((p) => (
+                <li key={p.id}>
+                  <Link href={postHref(p)} className="flex justify-between gap-4 border-b border-hairline py-3 hover:text-subtle">
                     <span className="font-medium">{p.title}</span>
-                    <span className="flex-none text-xs text-faint">Substack</span>
-                  </a>
+                    <span className="flex-none text-xs text-faint">{p.kind === "fiction" ? "Shelf" : "Journal"}</span>
+                  </Link>
                 </li>
               ))}
             </ul>

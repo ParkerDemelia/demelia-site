@@ -10,6 +10,8 @@ export function Footer() {
         <span className={`text-[11px] text-ink ${eyebrow}`}>Parker Demelia</span>
         <nav aria-label="Site" className="flex flex-col gap-2">
           <Link href="/work" className={link}>Work</Link>
+          <Link href="/journal" className={link}>Journal</Link>
+          <Link href="/shelf" className={link}>Shelf</Link>
           <Link href="/archive" className={link}>Archive</Link>
           <a href={PODCAST_URL} className={link}>Podcast</a>
           <Link href="/journe" className={link}>JOURNE</Link>

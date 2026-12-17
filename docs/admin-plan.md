@@ -149,7 +149,7 @@ Later, not planned yet:
 
 ## Open questions for Parker
 
-1. **The composer.** Is it in `/admin` (assumed), or will emails be written in Resend's own dashboard? Using Resend's dashboard would drop the composer from phase 5.
+1. **The composer.** Built in `/admin/emails` (phase 5), as assumed. Resend's dashboard still works for one-offs.
 2. **Pages.** Should they keep living as markdown in `content/`? If so, `/admin` edits would commit to GitHub, and Obsidian and the site would stay in sync. The other choice is moving them into the database, which takes Obsidian out of the loop for pages.
 3. **The shelf.** It has one book for now, maybe three with the poems. Should it be on the home page from the start, or only once there are a few more pieces?
-4. **The domain.** Should emails come from the root domain, for example `parker@parkerdemelia.com`? Resend has 2 of 3 domains set up. Which ones are they?
+4. **The domain.** The two Resend domains are parkerdemelia.com and juegaespanol.com; parkerdemelia.com can send (its inbound MX record failed, which only matters for receiving). Emails come from `Parker Demelia <hello@parkerdemelia.com>`, replies go to Parker's own address; set `NEWSLETTER_FROM` on Vercel to change the sender.

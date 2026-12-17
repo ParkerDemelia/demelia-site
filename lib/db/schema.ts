@@ -46,12 +46,19 @@ export const episodes = pgTable("episodes", {
 })
 
 // Emails sent to the list. Subscribers themselves live only in Resend.
+// Emails to the newsletter list, written in /admin/emails and sent as Resend broadcasts.
+// A draft has no sent_at; post_id is set when the email was started from a post.
 export const emails = pgTable("emails", {
   id: serial("id").primaryKey(),
-  subject: text("subject").notNull(),
-  resendBroadcastId: text("resend_broadcast_id"),
+  subject: text("subject").notNull().default(""),
+  preview: text("preview"),
+  bodyHtml: text("body_html").notNull().default(""),
   postId: integer("post_id"),
-  sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  resendBroadcastId: text("resend_broadcast_id"),
+  recipients: integer("recipients"),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 })
 
 // One-time sign-in links. Only the SHA-256 of the token is stored.
