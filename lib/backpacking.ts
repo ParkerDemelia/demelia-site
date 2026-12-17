@@ -11,7 +11,12 @@ export type Backpacking = {
   countries: string[]
   photos: { src?: string; place: string }[]
   posts: { title: string; href: string; kind: string }[]
+  trips: Trip[]
 }
+
+export type Trip = { label: string; when: string; start: string; end: string }
+
+const iso = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? ""))
 
 export function getBackpacking(): Backpacking | null {
   if (!existsSync(PATH)) return null
@@ -27,5 +32,8 @@ export function getBackpacking(): Backpacking | null {
     posts: list<{ title?: string; href?: string; kind?: string }>(data.posts)
       .filter((p) => p.title && p.href)
       .map((p) => ({ title: String(p.title), href: String(p.href), kind: String(p.kind ?? "Post") })),
+    trips: list<Record<string, unknown>>(data.trips)
+      .map((t) => ({ label: String(t.label ?? ""), when: String(t.when ?? ""), start: iso(t.start), end: iso(t.end) }))
+      .filter((t) => t.label && t.start && t.end),
   }
 }

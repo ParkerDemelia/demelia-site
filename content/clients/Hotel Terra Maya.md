@@ -5,7 +5,7 @@ kind: Hotel
 url: https://www.hotelterramaya.com/
 tags: [Website, Photo + video]
 image: /work/hotel-terra-maya.webp
-order: 1
+order: 2
 ---
 
 Lodging display site for a small hotel in Antigua.

@@ -8,8 +8,16 @@ const TABS: [string, ArchiveType | null][] = [
   ["Essays", "Essay"],
   ["Videos", "Video"],
   ["Podcast", "Podcast"],
-  ["JOURNE", "JOURNE"],
+  ["Projects", "Project"],
 ]
+
+// Each type gets its own soft color: chips in the list, and the dot on its filter tab.
+const COLORS: Record<ArchiveType, { chip: string; dot: string }> = {
+  Essay: { chip: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500" },
+  Video: { chip: "bg-red-50 text-red-700", dot: "bg-red-500" },
+  Podcast: { chip: "bg-pink-50 text-pink-700", dot: "bg-pink-500" },
+  Project: { chip: "bg-sky-50 text-sky-700", dot: "bg-sky-500" },
+}
 
 export function ArchiveList({ items }: { items: ArchiveItem[] }) {
   const [filter, setFilter] = useState("All")
@@ -32,6 +40,7 @@ export function ArchiveList({ items }: { items: ArchiveItem[] }) {
                 on ? "border-ink bg-ink text-white" : "border-line bg-white text-subtle hover:border-rule"
               }`}
             >
+              {t && <span aria-hidden="true" className={`mr-1.5 inline-block size-1.5 rounded-full align-middle ${COLORS[t].dot}`} />}
               {label} <span className={on ? "opacity-60" : "text-faint"}>{count}</span>
             </button>
           )
@@ -68,7 +77,7 @@ function Row({ item }: { item: ArchiveItem }) {
       <span className={`text-[15px] font-medium text-ink ${item.href ? "group-hover:text-subtle" : ""}`}>{item.title}</span>
       <span className="flex flex-none items-baseline gap-3">
         {item.date && <span className="hidden text-xs text-faint tabular-nums sm:inline">{item.dateLabel}</span>}
-        <span className="rounded-md bg-tint px-2 py-0.5 text-xs text-subtle">{item.type}</span>
+        <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${COLORS[item.type].chip}`}>{item.type}</span>
       </span>
     </>
   )

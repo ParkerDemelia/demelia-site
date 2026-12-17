@@ -19,7 +19,7 @@
 - [USB-C Hub](https://amzn.to/3AbsSQA) - Adds back all the ports my laptop is missing. ![[gear-usb-c-hub.jpg]]
 - [Crucial X9 2TB SSD](https://amzn.to/4aJxnBd) - Adds back all the storage my laptop is missing. ![[gear-crucial-x9-2tb-ssd.jpg]]
 - [AirPods 4](https://amzn.to/4g581Sb) - Use when running. ![[gear-airpods-4.jpg]]
-- [M3 iPad Air](https://amzn.to/4opdIw4) {NEW} -  New addition, mainly for watching netflix on flights and long busses... ![[gear-m3-ipad-air.jpg]]
+- [M3 iPad Air](https://amzn.to/4opdIw4) -  New addition, mainly for watching netflix on flights and long busses... ![[gear-m3-ipad-air.jpg]]
 
 ## Desk & Everyday
 

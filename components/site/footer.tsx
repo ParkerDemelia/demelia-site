@@ -12,6 +12,9 @@ export function Footer() {
           <Link href="/work" className={link}>Work</Link>
           <Link href="/archive" className={link}>Archive</Link>
           <a href={PODCAST_URL} className={link}>Podcast</a>
+          <Link href="/journe" className={link}>JOURNE</Link>
+          <Link href="/gear" className={link}>Gear</Link>
+          <Link href="/expenses" className={link}>Expenses</Link>
         </nav>
         <nav aria-label="Social" className="flex flex-col gap-2">
           {SOCIALS.map((s) => (

@@ -1,6 +1,7 @@
 ---
 title: daily wallpaper
 description: random wallpapers daily
+date: 2026-11
 link: https://github.com/ParkerDemelia/daily-wallpaper
 logo:
 tagline:

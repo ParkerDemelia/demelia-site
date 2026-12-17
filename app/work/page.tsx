@@ -1,4 +1,7 @@
+import Link from "next/link"
 import { getClients } from "@/lib/clients"
+import { findCaseStudy, getCaseStudies } from "@/lib/work"
+import { monthLabel } from "@/lib/posts"
 import { Header } from "@/components/site/header"
 import { Footer } from "@/components/site/footer"
 import { PdMark } from "@/components/site/pd-mark"
@@ -17,6 +20,7 @@ const SERVICES = [
 
 export default function WorkPage() {
   const clients = getClients()
+  const studies = getCaseStudies()
 
   return (
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
@@ -61,11 +65,27 @@ export default function WorkPage() {
                     ))}
                   </div>
                 )}
-                {c.url && (
-                  <a href={c.url} target="_blank" rel="noopener noreferrer" className="mt-auto text-[13px] text-quiet hover:text-ink">
-                    Visit site →
-                  </a>
-                )}
+                {(() => {
+                  const study = findCaseStudy({ name: c.name, link: c.url }, studies)
+                  if (!c.url && !study) return null
+                  return (
+                    <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-[13px]">
+                      {study && (
+                        <Link
+                          href={`/work/${encodeURIComponent(study.slug)}`}
+                          className="flex h-8 items-center rounded-lg bg-ink px-3 font-medium text-white hover:bg-ink-soft"
+                        >
+                          Read case study
+                        </Link>
+                      )}
+                      {c.url && (
+                        <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-quiet hover:text-ink">
+                          Visit site →
+                        </a>
+                      )}
+                    </div>
+                  )
+                })()}
               </div>
             </article>
           ))}
@@ -90,6 +110,26 @@ export default function WorkPage() {
           </div>
           <ContactForm />
         </section>
+        {studies.length > 0 && (
+          <section aria-labelledby="case-studies" className="mt-16 border-t border-line pt-10">
+            <SectionTitle id="case-studies">Case studies</SectionTitle>
+            <p className="mt-2 text-quiet">How some of it got built, start to finish.</p>
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {studies.map((s) => (
+                <Link
+                  key={s.slug}
+                  href={`/work/${encodeURIComponent(s.slug)}`}
+                  className="group flex flex-col gap-1.5 rounded-xl border border-line p-5 hover:border-rule"
+                >
+                  {s.date && <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-faint">{monthLabel(s.date)}</span>}
+                  <h3 className="m-0 text-[15px] font-semibold first-letter:uppercase">{s.title}</h3>
+                  {s.summary && <p className="m-0 text-[13px] text-quiet first-letter:uppercase">{s.summary}</p>}
+                  <span className="mt-auto pt-2 text-[13px] font-medium text-ink group-hover:text-subtle">Read →</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       <Footer />

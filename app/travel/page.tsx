@@ -1,45 +1,41 @@
 import type { Metadata } from "next"
-import { Caveat } from "next/font/google"
-import { getTravel } from "@/lib/travel"
-import { getTravelMap } from "@/lib/travel-map"
-import { SiteHeader } from "@/components/site-header"
-import { TravelTimeline } from "@/components/travel/travel-timeline"
-import { SiteFooter } from "@/components/site-footer"
+import Link from "next/link"
+import { getTravelPage } from "@/lib/travel"
+import { Header } from "@/components/site/header"
+import { Footer } from "@/components/site/footer"
+import { Prose } from "@/components/site/prose"
+import { ExpensesPreview } from "@/components/site/expenses-preview"
+import { eyebrow } from "@/components/site/site-config"
 
-const hand = Caveat({ subsets: ["latin"], variable: "--font-hand" })
+export const metadata: Metadata = { title: "Travel — Parker Demelia" }
+export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "travel — Parker Demelia",
-  description: "Everywhere I've been, year by year.",
-}
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-
-// Every year of travel, from content/travel.md. Edit content/travel.md: the ## log is the
-// stays (towns need a spot in lib/travel-places.ts), every other ## section is a chapter of the timeline.
-export default function TravelPage() {
-  const travel = getTravel()
-  const map = getTravelMap(travel)
-  const { countries, states, nights, cities } = map.totals
-
+// /travel: content/travel.md (how I travel), with the expenses card where the {expenses} line sits.
+// The home page's Backpacking "Read more" lands here.
+export default async function TravelPage() {
+  const page = getTravelPage()
+  // called, not <ExpensesPreview />: this project's React 18 types don't accept async components in JSX
+  const expenses = await ExpensesPreview()
   return (
-    <div className={`${hand.variable} min-h-screen bg-background`}>
-      <main className="mx-auto max-w-2xl px-4 py-12 sm:py-16">
-        <SiteHeader back="/" />
-        <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">travel</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {plural(countries, "country", "countries")} · {plural(states, "state", "states")} · {plural(nights, "night", "nights")} away ·{" "}
-          {plural(cities, "town", "towns")}
-        </p>
+    <div className="site min-h-screen font-sans text-sm leading-[1.55]">
+      <Header />
 
-        {/* the map (components/travel/travel-map.tsx) is parked for now — drop <TravelMap {...map} /> in a
-            framed div here to bring it back */}
-        <div className="mb-14" />
+      <main className="mx-auto max-w-[720px] px-4 pb-16 pt-6 sm:px-10">
+        <Link href="/#backpacking" className="text-[13px] text-quiet hover:text-ink">
+          ← Home
+        </Link>
+        <p className={`mt-8 text-[11px] text-quiet ${eyebrow}`}>Travel</p>
+        <h1 className="mt-3 text-[34px] font-semibold leading-tight tracking-[-0.02em] text-ink">{page.title}</h1>
+        {page.summary && <p className="mt-2 text-[17px] text-quiet">{page.summary}</p>}
 
-        <TravelTimeline travel={travel} />
-
-        <SiteFooter />
+        <div className="mt-10">
+          {page.before && <Prose>{page.before}</Prose>}
+          {expenses}
+          {page.after && <Prose>{page.after}</Prose>}
+        </div>
       </main>
+
+      <Footer />
     </div>
   )
 }

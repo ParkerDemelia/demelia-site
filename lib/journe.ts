@@ -22,6 +22,7 @@ export type Entry = {
   title: string
   place?: string
   miles?: number
+  nights?: number
   spent?: number
   content: string
 }
@@ -33,7 +34,10 @@ export type Journe = {
   odometerStart: number
   odometerNow: number // odometer_start + every entry's {miles: N}
   totalMiles: number
+  totalNights: number // every entry's {nights: N}: nights slept in the van
   gallery: Media[]
+  // the home page's JOURNE card: `home:` in the frontmatter, "file|caption" each; the first is the big photo
+  home: Media[]
   intro: string
   entries: Entry[]
 }
@@ -136,24 +140,26 @@ function withIsoDates(entries: Entry[], baseYear: number): Entry[] {
   })
 }
 
-// {miles: 47} / {spent: $267.68} anywhere in an entry → pulled out into entry.miles / entry.spent.
+// {miles: 47} / {nights: 2} / {spent: $267.68} anywhere in an entry → pulled out into entry.miles / .nights / .spent.
 // A line left empty (or just a list bullet) by that is dropped.
-const META = /\{\s*(miles|mi|spent|cost|expenses)\s*:\s*\$?\s*([\d,]+(?:\.\d+)?)\s*(?:mi|miles)?\s*\}/gi
+const META = /\{\s*(miles|mi|nights|night|spent|cost|expenses)\s*:\s*\$?\s*([\d,]+(?:\.\d+)?)\s*(?:mi|miles)?\s*\}/gi
 
 function withMeta(e: Entry): Entry {
   let miles: number | undefined
+  let nights: number | undefined
   let spent: number | undefined
   const lines = e.content.split("\n").flatMap((line) => {
     if (!line.match(META)) return [line]
     const rest = line.replace(META, (_m, key: string, num: string) => {
       const n = Number(num.replace(/,/g, ""))
       if (key.toLowerCase().startsWith("m")) miles = (miles ?? 0) + n
+      else if (key.toLowerCase().startsWith("n")) nights = (nights ?? 0) + n
       else spent = (spent ?? 0) + n
       return ""
     })
     return /^\s*[-*]?\s*$/.test(rest) ? [] : [rest]
   })
-  return { ...e, miles, spent, content: lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() }
+  return { ...e, miles, nights, spent, content: lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() }
 }
 
 // Inline stats: {totalcost} {totalmiles} {odometer} {days} {permile} work anywhere (filled in
@@ -201,6 +207,7 @@ export function getJourne(): Journe {
     .map(withMeta)
     .map((e) => ({ ...e, content: statTokens(e.content, e) }))
   const totalMiles = entries.reduce((sum, e) => sum + (e.miles ?? 0), 0)
+  const totalNights = entries.reduce((sum, e) => sum + (e.nights ?? 0), 0)
 
   return {
     van: data.van,
@@ -209,7 +216,12 @@ export function getJourne(): Journe {
     odometerStart,
     odometerNow: odometerStart + totalMiles,
     totalMiles,
+    totalNights,
     gallery,
+    home: (Array.isArray(data.home) ? data.home : [])
+      .map((v: unknown) => String(v).split("|"))
+      .map(([file, caption]: string[]) => ({ src: resolveMedia(file.trim()) ?? "", caption: caption?.trim() || undefined }))
+      .filter((m: Media) => m.src),
     intro: statTokens(split.intro),
     entries,
   }

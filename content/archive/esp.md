@@ -1,1 +1,0 @@
-Hola, me llamo Parker. Quiero aprender más, entonces, estoy aquí escribiendo. 

@@ -1,15 +1,3 @@
-## Client Work
-
-- [Gemelli Films](http://gemellifilm.vercel.app/) - Full production catalog & CMS for a Film Studio.
-- [Minot Country Store](http://minotcountrystore.com/) - Landing & Live Menu for a convenience store. 
-- [Hotel Terra Maya](https://www.hotelterramaya.com/) - Lodging display for a Guatemalan Hotel.
-- [JuegaEspanol!](https://www.juegaespanol.com/) - Spanish Learning & Classroom management platform.
-- [3 Hermanos](http://3hermanosantigua.com/) - Booking site for a tour agency in Antigua, Guatemala.
-- [Keep It Clean HP](https://keepitcleanhp.com/) - Website for a Heat Pump cleaning business in Coastal Maine. 
-- [Mission Monte Líbano](https://antiguamission.net/) - Display site for a Mission church based in Antigua, Guatemala. 
-
-
-
 ## Projects
 
 - [Maine Purity Test](https://mainepuritytest.vercel.app/) — How Maine are you? A viral purity test for Mainers.
@@ -27,9 +15,3 @@
 - [The Coffee House](https://thecoffeehouse-kappa.vercel.app/) — Coffee shop landing page and menu.
 - [Plantify](https://x.com/parkerdemelia/status/2066315193232003399?s=20) — Plant care and identification app. School project.
 %%
-
-
-## Social Media
-
-- [The Podcast](https://youtube.com/playlist?list=PLH74yqZlYCjDiLGSItWfetG7WkguSH3sf) — My podcast, on YouTube.
-- [Reels series](https://www.instagram.com/parker.demelia/reels/) — My Instagram reels series.

@@ -1,6 +1,7 @@
 // Links shared by the header, footer and ISO note.
 export const EMAIL = "parker.demelia@gmail.com"
-export const PODCAST_URL = "https://audio.parkerdemelia.com"
+export const PODCAST_URL = "/audio"
+export const YOUTUBE_URL = "https://www.youtube.com/@parker.demelia"
 export const SUBSTACK_URL = "https://demelia.substack.com"
 
 export const SOCIALS = [
