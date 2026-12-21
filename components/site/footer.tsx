@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { PODCAST_URL, SOCIALS, eyebrow } from "./site-config"
+import { SOCIALS, eyebrow } from "./site-config"
 
 const link = "text-quiet hover:text-ink"
 
@@ -11,10 +11,11 @@ export function Footer() {
         <nav aria-label="Site" className="flex flex-col gap-2">
           <Link href="/work" className={link}>Work</Link>
           <Link href="/journal" className={link}>Journal</Link>
-          <Link href="/archive" className={link}>Archive</Link>
-          <a href={PODCAST_URL} className={link}>Podcast</a>
+          <Link href="/media" className={link}>Media</Link>
+          <Link href="/travel" className={link}>Travel</Link>
           <Link href="/journe" className={link}>JOURNE</Link>
           <Link href="/gear" className={link}>Gear</Link>
+          <Link href="/archive" className={link}>Archive</Link>
           <Link href="/expenses" className={link}>Expenses</Link>
         </nav>
         <nav aria-label="Social" className="flex flex-col gap-2">

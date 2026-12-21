@@ -11,12 +11,13 @@ const TABS: [string, ArchiveType | null][] = [
   ["Projects", "Project"],
 ]
 
-// Each type gets its own soft color: chips in the list, and the dot on its filter tab.
-const COLORS: Record<ArchiveType, { chip: string; dot: string }> = {
-  Writing: { chip: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500" },
-  Video: { chip: "bg-red-50 text-red-700", dot: "bg-red-500" },
-  Podcast: { chip: "bg-pink-50 text-pink-700", dot: "bg-pink-500" },
-  Project: { chip: "bg-sky-50 text-sky-700", dot: "bg-sky-500" },
+// Types stay grey (the site keeps one accent, gold): a small dot of its own shade tells them apart,
+// on the filter tab and on the chip in the list.
+const DOTS: Record<ArchiveType, string> = {
+  Writing: "bg-ink",
+  Video: "bg-subtle",
+  Podcast: "bg-quiet",
+  Project: "bg-rule",
 }
 
 export function ArchiveList({ items }: { items: ArchiveItem[] }) {
@@ -40,8 +41,8 @@ export function ArchiveList({ items }: { items: ArchiveItem[] }) {
                 on ? "border-ink bg-ink text-white" : "border-line bg-white text-subtle hover:border-rule"
               }`}
             >
-              {t && <span aria-hidden="true" className={`mr-1.5 inline-block size-1.5 rounded-full align-middle ${COLORS[t].dot}`} />}
-              {label} <span className={on ? "opacity-60" : "text-faint"}>{count}</span>
+              {t && <span aria-hidden="true" className={`mr-1.5 inline-block size-1.5 rounded-full align-middle ${DOTS[t]}`} />}
+              {label} <span className={on ? "opacity-60" : "text-quiet"}>{count}</span>
             </button>
           )
         })}
@@ -76,8 +77,11 @@ function Row({ item }: { item: ArchiveItem }) {
     <>
       <span className={`text-[15px] font-medium text-ink ${item.href ? "group-hover:text-subtle" : ""}`}>{item.title}</span>
       <span className="flex flex-none items-baseline gap-3">
-        {item.date && <span className="hidden text-xs text-faint tabular-nums sm:inline">{item.dateLabel}</span>}
-        <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${COLORS[item.type].chip}`}>{item.type}</span>
+        {item.date && <span className="hidden text-xs text-quiet tabular-nums sm:inline">{item.dateLabel}</span>}
+        <span className="flex items-center gap-1.5 rounded-md bg-tint px-2 py-0.5 text-xs font-medium text-subtle">
+          <span aria-hidden="true" className={`size-1.5 rounded-full ${DOTS[item.type]}`} />
+          {item.type}
+        </span>
       </span>
     </>
   )

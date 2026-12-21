@@ -679,20 +679,20 @@ html:has(.site) body { background: #ffffff; }
 
 /* ── Reading view (components/reading/article.tsx, the admin editor, /journal and /shelf) ──
    Modeled on the Substack post page: a serif body (Spectral, set by the component), bold system-sans
-   titles, ~680px column, generous size and spacing. Gold instead of Substack's orange. */
+   titles, ~680px column, generous size and spacing. Neutral greys: gold is kept for the pd. mark and the active-section dot. */
 .reading { color: #0a0a0a; }
 .reading-title { font-family: "SF Pro Display", -apple-system, system-ui, "Segoe UI", sans-serif; font-weight: 700; font-size: 2.25rem; line-height: 1.15; letter-spacing: -0.01em; }
 .reading-subtitle { margin-top: 0.6rem; font-family: "SF Pro Display", -apple-system, system-ui, sans-serif; font-size: 1.25rem; line-height: 1.4; color: #737373; }
 .reading-byline { margin: 1.5rem 0 2rem; padding: 0.9rem 0; display: flex; align-items: center; gap: 0.75rem; border-block: 1px solid #e5e5e5; font-family: -apple-system, system-ui, sans-serif; font-size: 0.8125rem; color: #737373; }
-.reading-tags { margin-bottom: 0.6rem; font-family: -apple-system, system-ui, sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #C7861A; }
+.reading-tags { margin-bottom: 0.6rem; font-family: -apple-system, system-ui, sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #737373; }
 .reading-body { font-size: 1.1875rem; line-height: 1.65; color: #262626; }
 .reading-body > * + * { margin-top: 1.2em; }
 .reading-body p:empty::before { content: "\00a0"; }
 .reading-body h2, .reading-body h3, .reading-body h4 { margin-top: 1.8em; font-family: "SF Pro Display", -apple-system, system-ui, sans-serif; font-weight: 700; color: #0a0a0a; line-height: 1.25; }
 .reading-body h2 { font-size: 1.5em; }
 .reading-body h3 { font-size: 1.25em; }
-.reading-body a { color: inherit; text-decoration: underline; text-decoration-color: #C7861A; text-underline-offset: 3px; }
-.reading-body blockquote { border-left: 3px solid #C7861A; padding-left: 1.25rem; font-style: italic; color: #404040; }
+.reading-body a { color: inherit; text-decoration: underline; text-decoration-color: #a3a3a3; text-underline-offset: 3px; }
+.reading-body blockquote { border-left: 3px solid #d4d4d4; padding-left: 1.25rem; font-style: italic; color: #404040; }
 .reading-body ul, .reading-body ol { padding-left: 1.5rem; }
 .reading-body ul { list-style: disc; }
 .reading-body ol { list-style: decimal; }

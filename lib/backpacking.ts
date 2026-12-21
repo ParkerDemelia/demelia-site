@@ -8,6 +8,7 @@ const PATH = join(process.cwd(), "content", "backpacking.md")
 
 export type Backpacking = {
   title: string
+  summary?: string
   countries: string[]
   photos: { src?: string; place: string }[]
   posts: { title: string; href: string; kind: string }[]
@@ -24,6 +25,7 @@ export function getBackpacking(): Backpacking | null {
   const list = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : [])
   return {
     title: String(data.title ?? "Backpacking"),
+    summary: data.summary ? String(data.summary) : undefined,
     countries: list<string>(data.countries).map(String),
     photos: list<{ src?: string; place?: string }>(data.photos).map((p) => ({
       src: p.src ? (resolveMedia(String(p.src)) ?? undefined) : undefined,

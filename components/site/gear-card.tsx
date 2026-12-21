@@ -10,7 +10,7 @@ export function GearCard({ item }: { item: GearItem }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={item.image} alt="" loading="lazy" className="size-full object-contain p-5 mix-blend-multiply transition-transform group-hover:scale-[1.03]" />
         ) : (
-          <span className="text-[12px] text-faint">{item.name}</span>
+          <span className="text-[12px] text-quiet">{item.name}</span>
         )}
         {item.tags[0] && (
           <span className="absolute left-2.5 top-2.5 rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-white">

@@ -1,5 +1,7 @@
 ---
 title: Backpacking 2026
+# One line under the title on the home page's Travel section: what the trip is.
+summary: A year of backpacking Latin America with one bag, getting by in Spanish and saying yes to side quests.
 countries: [Colombia, Guatemala, El Salvador, Puerto Rico, Costa Rica]
 # Photos for the grid on the home page: a file in content/attachments (or any URL) and the place tag.
 # Leave `src` empty for a grey placeholder.
@@ -15,4 +17,4 @@ trips:
 posts: []
 ---
 
-The Backpacking section on the home page reads this file's frontmatter. Its "Read more" goes to /travel (content/travel.md).
+The Backpacking half of the home page's Travel section reads this file's frontmatter. Its "Read more" goes to /travel (content/travel.md).

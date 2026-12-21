@@ -46,7 +46,7 @@ export function PostPage({ post, back, older, newer }: { post: PublicPost; back:
         <nav aria-label="More posts" className="mx-auto mt-14 grid max-w-[680px] gap-3 border-t border-line pt-6 text-[14px] sm:grid-cols-2">
           {older ? (
             <Link href={postHref(older)} className="group">
-              <span className="block text-xs text-faint">← Older</span>
+              <span className="block text-xs text-quiet">← Older</span>
               <span className="font-medium text-ink group-hover:text-subtle">{older.title}</span>
             </Link>
           ) : (
@@ -54,7 +54,7 @@ export function PostPage({ post, back, older, newer }: { post: PublicPost; back:
           )}
           {newer ? (
             <Link href={postHref(newer)} className="group sm:text-right">
-              <span className="block text-xs text-faint">Newer →</span>
+              <span className="block text-xs text-quiet">Newer →</span>
               <span className="font-medium text-ink group-hover:text-subtle">{newer.title}</span>
             </Link>
           ) : (

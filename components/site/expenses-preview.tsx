@@ -56,7 +56,7 @@ export async function ExpensesPreview() {
             <li key={e.id} className="flex items-baseline justify-between gap-4 border-b border-hairline px-5 py-2.5 sm:px-6">
               <span className="min-w-0 truncate">
                 {e.expense}
-                <span className="text-faint">
+                <span className="text-quiet">
                   {" "}
                   · {day(e.date)}
                   {e.location ? ` · ${e.location}` : ""}

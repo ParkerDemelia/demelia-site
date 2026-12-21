@@ -5,8 +5,7 @@ import { eyebrow } from "./site-config"
 const NAV = [
   { label: "Work", href: "/work" },
   { label: "Journal", href: "/journal" },
-  { label: "Gear", href: "/gear" },
-  { label: "Archive", href: "/archive" },
+  { label: "Media", href: "/media" },
 ] as const
 
 export function Header({ active }: { active?: (typeof NAV)[number]["label"] }) {

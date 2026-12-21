@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { getJourne, type Entry } from "@/lib/journe"
 import { getBuild, type Part } from "@/lib/build"
 import { getVanSpend } from "@/lib/van-spend"
@@ -10,7 +9,7 @@ import { Prose } from "@/components/site/prose"
 import { PhotoViewer } from "@/components/site/photo-viewer"
 import { GearCard } from "@/components/site/gear-card"
 import { SectionTitle } from "@/components/site/section-title"
-import { eyebrow } from "@/components/site/site-config"
+import { PageHeader } from "@/components/site/page-header"
 
 export const metadata: Metadata = {
   title: "JOURNE — Parker Demelia",
@@ -78,13 +77,9 @@ export default async function JournePage() {
 
       <PhotoViewer>
       <main className="mx-auto max-w-[880px] px-4 pb-16 pt-6 sm:px-10">
-        <Link href="/#journe" className="text-[13px] text-quiet hover:text-ink">
-          ← Home
-        </Link>
-
-        <p className={`mt-8 text-[11px] text-quiet ${eyebrow}`}>JOURNE</p>
-        <h1 className="mt-3 text-[34px] font-semibold leading-tight tracking-[-0.02em] text-ink">{journe.van ?? "The van"}</h1>
-        <p className="mt-2 max-w-[560px] text-[17px] text-quiet">Buying a van sight unseen, tearing it apart, and building it into somewhere to live and work on the road.</p>
+        <PageHeader label="JOURNE" title={journe.van ?? "The van"} back="/#travel">
+          Buying a van sight unseen, tearing it apart, and building it into somewhere to live and work on the road.
+        </PageHeader>
 
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -96,7 +91,7 @@ export default async function JournePage() {
           <div>
             <h2 className="m-0 text-[13px] font-medium text-quiet">All in</h2>
             <p className="m-0 mt-1 text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">{usd(spend.total)}</p>
-            {bought && <p className="m-0 mt-2 text-[12px] text-faint">since {bought}</p>}
+            {bought && <p className="m-0 mt-2 text-[12px] text-quiet">since {bought}</p>}
           </div>
           <div className="min-w-[240px] flex-1">
             <div className="flex h-1.5 gap-[3px]">
@@ -137,7 +132,7 @@ export default async function JournePage() {
                 <span aria-hidden="true" className="absolute -left-[5px] top-[7px] size-[9px] rounded-full border-2 border-white bg-ink" />
                 <p className="m-0 text-[12px] font-medium uppercase tracking-[0.15em] text-quiet">
                   {when(e)}
-                  {e.place && <span className="normal-case tracking-normal text-faint"> · {e.place}</span>}
+                  {e.place && <span className="normal-case tracking-normal text-quiet"> · {e.place}</span>}
                 </p>
                 {e.title && <h3 className="mt-1.5 text-[17px] font-semibold capitalize text-ink">{e.title.toLowerCase()}</h3>}
                 {e.content && (
@@ -194,7 +189,7 @@ export default async function JournePage() {
                       </span>
                     )}
                     <div className="rounded-lg border border-line bg-white p-3">
-                      <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-faint">{step.label}</p>
+                      <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-quiet">{step.label}</p>
                       <ul className="mt-1.5 list-none p-0">
                         {step.items.map((x) => (
                           <li key={x}>{x}</li>
@@ -216,7 +211,7 @@ export default async function JournePage() {
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="m-0 text-[15px] font-semibold">{s.title}</h3>
                     {s.jobs.length > 0 && (
-                      <span className="text-[12px] text-faint tabular-nums">
+                      <span className="text-[12px] text-quiet tabular-nums">
                         {doneHere}/{s.jobs.length}
                       </span>
                     )}
@@ -224,14 +219,14 @@ export default async function JournePage() {
                   {s.jobs.length > 0 && (
                     <ul className="mt-3 flex list-none flex-col gap-1.5 p-0 text-[13px]">
                       {s.jobs.map((j) => (
-                        <li key={j.name} className={`flex gap-2 ${j.done ? "text-faint" : ""}`}>
+                        <li key={j.name} className={`flex gap-2 ${j.done ? "text-quiet" : ""}`}>
                           <span
                             aria-hidden="true"
                             className={`mt-[3px] size-3.5 flex-none rounded ${j.done ? "bg-ink" : "border border-faint"}`}
                           />
                           <span>
                             {j.done ? <s>{j.name}</s> : j.name}
-                            {j.note && <span className="text-faint"> — {j.note}</span>}
+                            {j.note && <span className="text-quiet"> — {j.note}</span>}
                           </span>
                         </li>
                       ))}
@@ -296,7 +291,7 @@ export default async function JournePage() {
                 <GearCard key={item.href} item={item} />
               ))}
             </div>
-            <p className="mt-6 text-[12px] text-faint">
+            <p className="mt-6 text-[12px] text-quiet">
               Some of these are affiliate links (Amazon Associate, Starlink referral). They cost you nothing extra and help keep the van running.
             </p>
           </section>
@@ -310,7 +305,7 @@ export default async function JournePage() {
                 <figure key={m.src} className="m-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={m.src} alt={m.caption ?? ""} loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
-                  {m.caption && <figcaption className="mt-1.5 text-[12px] text-faint">{m.caption}</figcaption>}
+                  {m.caption && <figcaption className="mt-1.5 text-[12px] text-quiet">{m.caption}</figcaption>}
                 </figure>
               ))}
             </div>

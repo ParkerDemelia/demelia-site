@@ -4,12 +4,10 @@ import { getAbout } from "@/lib/about"
 import { getBackpacking } from "@/lib/backpacking"
 import { getClients } from "@/lib/clients"
 import { getEpisodes } from "@/lib/audio"
-import { HEALTHY_HABITAT, getHealthyHabitat } from "@/lib/healthy-habitat"
 import { getHits } from "@/lib/hits"
 import { getJourne } from "@/lib/journe"
 import { getVanSpend } from "@/lib/van-spend"
-import { dateLabel, listPosts, plainText, postHref } from "@/lib/journal"
-import { spectral } from "@/components/reading/article"
+import { dateLabel, excerpt, listPosts, postHref } from "@/lib/journal"
 import { Header } from "@/components/site/header"
 import { Footer } from "@/components/site/footer"
 import { PdMark } from "@/components/site/pd-mark"
@@ -17,26 +15,28 @@ import { SectionNav } from "@/components/site/section-nav"
 import { PodcastPlayer } from "@/components/site/podcast-player"
 import { EmailSignup } from "@/components/site/email-signup"
 import { VideoCarousel } from "@/components/site/video-carousel"
-import { Shelf } from "@/components/reading/shelf"
 import { Placeholder, SectionTitle } from "@/components/site/section-title"
-import { EMAIL, PODCAST_URL, YOUTUBE_URL, eyebrow } from "@/components/site/site-config"
+import { PODCAST_URL, YOUTUBE_URL, eyebrow } from "@/components/site/site-config"
 
 // Podcast episodes and Notion expenses are fetched — refresh hourly; posts come from the database.
 export const revalidate = 3600
 
 const SECTIONS = [
   { id: "about", label: "About" },
-  { id: "backpacking", label: "Backpacking" },
+  { id: "travel", label: "Travel" },
   { id: "work", label: "Freelance" },
-  { id: "podcast", label: "Podcast" },
-  { id: "videos", label: "Videos" },
-  { id: "journe", label: "JOURNE" },
+  { id: "media", label: "Media" },
   { id: "blog", label: "Writing" },
 ]
 
 const section = "border-t border-line py-12 scroll-mt-14 min-[761px]:scroll-mt-0"
 const sub = "mt-2 text-quiet"
-const rowLink = "flex justify-between gap-4 border-b border-hairline py-2.5 hover:text-subtle"
+// a section's parts (Backpacking / JOURNE, Podcast / Videos): a plain heading and one line saying what it is
+const subhead = "m-0 text-[15px] font-semibold text-ink"
+const explainer = "mt-1.5 max-w-[560px] text-[15px] leading-relaxed text-subtle"
+// the Travel section's two cards: photo on top, text below, the link pinned to the bottom so both line up
+const travelCard = "group flex flex-col overflow-hidden rounded-xl border border-line hover:border-rule"
+const cardLink = "mt-auto pt-1 text-[13px] font-medium text-ink group-hover:text-subtle"
 const outlineBtn = "flex h-9 items-center rounded-lg border border-line px-3.5 text-[13px] font-medium text-ink hover:bg-tint"
 const solidBtn = "flex h-9 items-center rounded-lg bg-ink px-3.5 text-[13px] font-medium text-white hover:bg-ink-soft"
 
@@ -44,24 +44,7 @@ const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
 
-// The opening paragraphs of an entry as plain text, about 900 characters' worth
-function teaser(html: string) {
-  const out: string[] = []
-  let n = 0
-  for (const m of html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) {
-    const t = plainText(m[1])
-    if (!t) continue
-    out.push(t)
-    n += t.length
-    if (n > 900) break
-  }
-  return out
-}
-
 const external = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})
-
-// The earlier show (Healthy Habitat) on the home page: hidden for now
-const SHOW_HABITAT = false
 
 export default async function HomePage() {
   const { bio } = getAbout()
@@ -69,20 +52,16 @@ export default async function HomePage() {
   const clients = getClients().slice(0, 3)
   const journe = getJourne()
   const hits = getHits()
-  const [episodes, habitat, [latestEntry], books, spend] = await Promise.all([
+  const [episodes, entries, spend] = await Promise.all([
     getEpisodes().catch(() => []),
-    getHealthyHabitat(),
-    listPosts(["journal"], { limit: 1 }),
-    listPosts(["fiction"], { limit: 24 }),
+    listPosts(["journal"], { limit: 3 }),
     getVanSpend(),
   ])
 
+  const [latest] = episodes
 
-  const [latest, ...older] = episodes
-
-  // JOURNE card: the photos picked in journe.md's `home:`, the all-in cost, overnights ({nights: N} tags), and the newest story entry as a footnote
-  const [vanHero, ...vanPhotos] = journe.home
-  const lastEntry = journe.entries.at(-1)
+  // JOURNE card: the first photo picked in journe.md's `home:`, the all-in cost and overnights ({nights: N} tags)
+  const [vanHero] = journe.home
 
   return (
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
@@ -138,50 +117,59 @@ export default async function HomePage() {
             </div>
           </section>
 
-          {trip && (
-            <section id="backpacking" className={section}>
-              <SectionTitle>{trip.title}</SectionTitle>
-              <p className={sub}>{trip.countries.join(", ")}</p>
+          <section id="travel" className={section}>
+            <SectionTitle>Travel</SectionTitle>
+            <p className={sub}>Backpacking Latin America this year, and a van I&apos;m building to live in on the road.</p>
 
-              {trip.photos.length > 0 && (
-                <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
-                  {trip.photos.map((p) => (
-                    <figure key={p.place} className="relative m-0">
-                      {p.src ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.src} alt={p.place} loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
-                      ) : (
-                        <Placeholder label="Trip photo" className="aspect-square rounded-xl bg-tint" />
-                      )}
-                      {/* one line, always: smaller on phones, cut with "…" if it still doesn't fit (full name on hover) */}
-                      <figcaption
-                        title={p.place}
-                        className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate whitespace-nowrap rounded-full bg-white px-2 py-[3px] text-[10px] font-medium sm:bottom-2.5 sm:left-2.5 sm:max-w-[calc(100%-20px)] sm:text-[11px]"
-                      >
-                        {p.place}
-                      </figcaption>
-                    </figure>
-                  ))}
+            {/* Two cards side by side (stacked on phones): the trip and the van. The photo grids live on /travel and /journe. */}
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {trip && (
+                <Link href="/travel" className={travelCard}>
+                  {trip.photos[0]?.src ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={trip.photos[0].src} alt={trip.photos[0].place} loading="lazy" className="aspect-[16/10] w-full object-cover" />
+                  ) : (
+                    <Placeholder label="Trip photo" className="aspect-[16/10] bg-tint" />
+                  )}
+                  <div className="flex flex-1 flex-col gap-3 p-5">
+                    <div>
+                      <h3 className={subhead}>{trip.title}</h3>
+                      {trip.summary && <p className="mt-1 text-[14px] leading-relaxed text-subtle">{trip.summary}</p>}
+                    </div>
+                    <p className="m-0 text-[13px] text-quiet">{trip.countries.join(" · ")}</p>
+                    <span className={cardLink}>How I travel →</span>
+                  </div>
+                </Link>
+              )}
+
+              {/* photo, cost and overnights come from the same files as /journe (content/journe.md, Notion) */}
+              <Link href="/journe" className={travelCard}>
+                {vanHero ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={vanHero.src} alt={vanHero.caption ?? "The van"} loading="lazy" className="aspect-[16/10] w-full object-cover object-[center_72%]" />
+                ) : (
+                  <Placeholder label="Van photo" className="aspect-[16/10] bg-tint" />
+                )}
+                <div className="flex flex-1 flex-col gap-3 p-5">
+                  <div>
+                    <h3 className={subhead}>JOURNE</h3>
+                    <p className="mt-1 text-[14px] leading-relaxed text-subtle">
+                      Bought a {journe.van ?? "van"} sight unseen, tore it apart, and I&apos;m building it into somewhere to live and work on the road.
+                    </p>
+                  </div>
+                  <div className="flex gap-8 text-[13px] text-quiet">
+                    <span>
+                      All in <span className="font-semibold text-ink tabular-nums">{usd(spend.total)}</span>
+                    </span>
+                    <span>
+                      Overnights <span className="font-semibold text-ink tabular-nums">{journe.totalNights}</span>
+                    </span>
+                  </div>
+                  <span className={cardLink}>Read the story →</span>
                 </div>
-              )}
-
-              {trip.posts.length > 0 && (
-                <ul className="mt-4 list-none p-0 text-sm">
-                  {trip.posts.map((p) => (
-                    <li key={p.href}>
-                      <a href={p.href} {...external(p.href)} className={rowLink}>
-                        <span>{p.title}</span>
-                        <span className="text-faint">{p.kind}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <Link href="/travel" className="mt-4 inline-block text-[13px] font-medium text-ink hover:text-subtle">
-                Read more →
               </Link>
-            </section>
-          )}
+            </div>
+          </section>
 
           <section id="work" className={`${section} relative overflow-hidden`}>
             <div aria-hidden="true" className="pointer-events-none absolute right-0 top-6 hidden sm:block">
@@ -253,154 +241,54 @@ export default async function HomePage() {
             </div>
           </section>
 
-          <section id="podcast" className={section}>
+          <section id="media" className={section}>
             <div className="flex items-baseline justify-between gap-4">
-              <SectionTitle>Podcast</SectionTitle>
-              <a href={PODCAST_URL} className="text-[13px] text-quiet hover:text-ink">
-                All episodes →
-              </a>
-            </div>
-            <p className={sub}>Recorded on the road.</p>
-
-            {latest ? (
-              <PodcastPlayer title={latest.title} date={shortDate(latest.date)} src={latest.url} href={latest.slug ? `/audio/${latest.slug}` : undefined} />
-            ) : (
-              <div className="mt-6 rounded-xl border border-line p-5 text-quiet">
-                New episodes soon.{" "}
-                {SHOW_HABITAT && habitat.length > 0 ? (
-                  "Until then, here's the earlier show."
-                ) : (
-                  <a href={PODCAST_URL} className="font-medium text-ink">Listen to past episodes</a>
-                )}
-              </div>
-            )}
-
-            {older.length > 0 && (
-              <ul className="mt-3 list-none p-0 text-sm">
-                {older.slice(0, 2).map((e) => (
-                  <li key={e.id}>
-                    <a href={PODCAST_URL} className={rowLink}>
-                      <span>{e.title}</span>
-                      <span className="flex-none text-faint">{shortDate(e.date)}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {/* Healthy Habitat is hidden on the home page for now (Dec 2026): set SHOW_HABITAT to bring it back */}
-            {SHOW_HABITAT && habitat.length > 0 && (
-              <>
-                <div className="mt-8 flex items-baseline justify-between gap-4">
-                  <h3 className="m-0 text-[13px] font-medium text-quiet">Earlier: {HEALTHY_HABITAT.name}</h3>
-                  <a href={HEALTHY_HABITAT.spotify} {...external(HEALTHY_HABITAT.spotify)} className="text-[13px] text-quiet hover:text-ink">
-                    Spotify →
-                  </a>
-                </div>
-                <VideoCarousel
-                  label={`${HEALTHY_HABITAT.name} episodes`}
-                  videos={habitat.map((h) => ({
-                    key: h.id,
-                    href: h.href,
-                    thumbnail: h.thumbnail,
-                    title: h.name,
-                    meta: [h.number && `#${h.number}`, shortDate(h.date)].filter(Boolean).join(" · "),
-                  }))}
-                />
-              </>
-            )}
-          </section>
-
-          {hits.hits.length > 0 && (
-            <section id="videos" className={section}>
-              <div className="flex items-baseline justify-between gap-4">
-                <SectionTitle>Videos</SectionTitle>
-                <a href={YOUTUBE_URL} {...external(YOUTUBE_URL)} className="text-[13px] text-quiet hover:text-ink">
-                  YouTube →
-                </a>
-              </div>
-              <p className={sub}>A few favorites from the channel.</p>
-              <VideoCarousel
-                label="Favorite videos"
-                videos={hits.hits.map((v) => ({
-                  key: v.id,
-                  href: v.href,
-                  thumbnail: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
-                  title: v.title,
-                  meta: [v.note, v.year].filter(Boolean).join(" · "),
-                }))}
-              />
-            </section>
-          )}
-
-          <section id="journe" className={section}>
-            {/* photos, latest entry and cost come from the same files as /journe (content/journe.md, build.md, Notion) */}
-            <div className="flex items-baseline justify-between gap-4">
-              <SectionTitle>JOURNE</SectionTitle>
-              <Link href="/journe" className="text-[13px] text-quiet hover:text-ink">
-                Read the story →
+              <SectionTitle>Media</SectionTitle>
+              <Link href="/media" className="text-[13px] text-quiet hover:text-ink">
+                All media →
               </Link>
             </div>
-            <p className={sub}>
-              {journe.van ?? "The van"}
-              {journe.bought &&
-                ` · van build since ${new Date(journe.bought).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}`}
-            </p>
+            <p className={sub}>A podcast recorded on the road, and videos from the channel.</p>
 
-            <Link href="/journe" className="@container group mt-6 block overflow-hidden rounded-xl border border-line hover:border-rule">
-              <div className="flex flex-col @[420px]:flex-row">
-                {vanHero && (
-                  // the photo fills whatever height the text side is, so its top (sky reflection) gets cut first
-                  <div className="relative aspect-[4/3] w-full @[420px]:aspect-auto @[420px]:w-[36%] @[420px]:max-w-[220px] @[420px]:flex-none">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={vanHero.src}
-                      alt={vanHero.caption ?? "The van"}
-                      loading="lazy"
-                      className="absolute inset-0 size-full object-cover object-[center_72%] @[420px]:object-[center_63%]"
-                    />
-                  </div>
-                )}
-                <div className="flex flex-1 flex-col gap-5 p-6">
-                  <p className="m-0 text-[15px] leading-relaxed text-subtle">
-                    Bought a van sight unseen, tore it apart, and I&apos;m building it into somewhere to live and work on the road.
-                  </p>
-                  <div className="flex flex-wrap gap-x-8 gap-y-3">
-                    <div>
-                      <span className="block text-[13px] text-quiet">All in</span>
-                      <span className="text-[20px] font-semibold tracking-[-0.02em] tabular-nums">{usd(spend.total)}</span>
-                    </div>
-                    <div>
-                      <span className="block text-[13px] text-quiet">Overnights</span>
-                      <span className="text-[20px] font-semibold tracking-[-0.02em] tabular-nums">{journe.totalNights}</span>
-                    </div>
-                  </div>
-                  <div className="mt-auto flex items-baseline justify-between gap-4 border-t border-hairline pt-4 text-[13px]">
-                    {lastEntry ? (
-                      <span className="min-w-0 truncate text-quiet">
-                        Latest: <span className="text-ink first-letter:uppercase">{lastEntry.title.toLowerCase().replace(/^./, (c) => c.toUpperCase())}</span>
-                      </span>
-                    ) : (
-                      <span />
-                    )}
-                    <span className="shrink-0 font-medium text-ink group-hover:text-subtle">Read the story →</span>
-                  </div>
-                </div>
+            <div className="mt-8">
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className={subhead}>Podcast</h3>
+                <Link href={PODCAST_URL} className="text-[13px] text-quiet hover:text-ink">
+                  All episodes →
+                </Link>
               </div>
-            </Link>
+              <p className={explainer}>Recorded on the road.</p>
+              {latest ? (
+                <PodcastPlayer title={latest.title} date={shortDate(latest.date)} src={latest.url} href={latest.slug ? `/audio/${latest.slug}` : undefined} />
+              ) : (
+                <div className="mt-5 rounded-xl border border-line p-5 text-quiet">
+                  New episodes soon.{" "}
+                  <Link href={PODCAST_URL} className="font-medium text-ink">
+                    Listen to past episodes
+                  </Link>
+                </div>
+              )}
+            </div>
 
-            {vanPhotos.length > 0 && (
-              <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
-                {vanPhotos.slice(0, 3).map((p) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={p.src}
-                    src={p.src}
-                    alt={p.caption ?? "The van"}
-                    loading="lazy"
-                    className={`aspect-square w-full rounded-xl object-cover ${/van\.jpg/.test(p.src) ? "object-[center_75%]" : ""}`}
-                  />
-                ))}
+            {hits.hits.length > 0 && (
+              <div className="mt-12">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className={subhead}>Videos</h3>
+                  <a href={YOUTUBE_URL} {...external(YOUTUBE_URL)} className="text-[13px] text-quiet hover:text-ink">
+                    YouTube →
+                  </a>
+                </div>
+                <p className={explainer}>A few favorites from the channel.</p>
+                <VideoCarousel
+                  label="Favorite videos"
+                  videos={hits.hits.map((v) => ({
+                    key: v.id,
+                    href: v.href,
+                    thumbnail: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+                    title: v.title,
+                    meta: [v.note, v.year].filter(Boolean).join(" · "),
+                  }))}
+                />
               </div>
             )}
           </section>
@@ -412,55 +300,29 @@ export default async function HomePage() {
                 The journal →
               </Link>
             </div>
-            {books.length > 0 && (
-              <div className="mt-5">
-                <div className="mb-2 flex items-baseline justify-between gap-4">
-                  <p className={`${eyebrow} text-[11px] text-faint`}>The shelf · short fiction</p>
-                  {/* "All stories →" (to /journal#shelf) is hidden for now */}
-                </div>
-                <Shelf books={books} height="h-52" />
-              </div>
+            <p className={sub}>Notes from the road and from home, essays and the odd poem.</p>
+
+            {/* The shelf (short fiction) is hidden on home for now: bring back <Shelf books={...} /> from listPosts(["fiction"]) once there are a few stories */}
+            {entries.length > 0 && (
+              <ul className="mt-6 list-none border-t border-hairline p-0">
+                {entries.map((e) => (
+                  <li key={e.id}>
+                    <Link href={postHref(e)} className="group block border-b border-hairline py-4">
+                      <span className="block text-[12px] text-quiet">{dateLabel(e.publishedAt)}</span>
+                      <span className="mt-0.5 block text-[15px] font-semibold text-ink first-letter:uppercase group-hover:text-subtle">{e.title}</span>
+                      <span className="mt-1 line-clamp-2 text-[14px] leading-[1.6] text-subtle">{e.subtitle || excerpt(e.bodyHtml, 240)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             )}
-            {latestEntry ? (
-              // The newest journal entry as a teaser (no title): its opening fades out into "Keep reading"
-              <div className="mt-8">
-                <p className={`${eyebrow} text-[11px] text-faint`}>From the journal · {dateLabel(latestEntry.publishedAt)}</p>
-                <div className={`${spectral.className} relative mt-3 max-h-[19rem] overflow-hidden text-[17px] leading-[1.7] text-ink`}>
-                  {teaser(latestEntry.bodyHtml).map((t, i) => (
-                    <p key={i} className="m-0 mb-4">
-                      {t}
-                    </p>
-                  ))}
-                  <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-[linear-gradient(to_bottom,rgba(255,255,255,0),#fff_70%)]" />
-                </div>
-                <div className="relative -mt-10 flex justify-center">
-                  <Link href={postHref(latestEntry)} className="text-[14px] font-medium text-ink hover:text-subtle">
-                    Keep reading →
-                  </Link>
-                </div>
-              </div>
-            ) : null}
+
+            <div className="mt-8 rounded-xl border border-line bg-wash p-6">
+              <EmailSignup className="max-w-none" />
+            </div>
           </section>
         </main>
       </div>
-
-      <aside aria-label="In search of" className="mx-auto max-w-[1120px] px-4 pb-14 sm:px-10">
-        {/* ISO and the email signup share one box */}
-        <div className="flex flex-col items-center gap-6 rounded-xl border border-dashed border-rule px-6 py-8 text-center">
-          <div className="flex flex-wrap items-center justify-center gap-4">
-          <span className="rounded-full bg-ink px-2.5 py-[3px] text-[11px] font-semibold tracking-[0.25em] text-white">ISO</span>
-          <p className="m-0 text-sm text-subtle">
-            creative writers, artists, travelers, side-questers, and anyone with a good story to swap
-            <span className="text-gold">.</span>{" "}
-            <a href={`mailto:${EMAIL}`} className="border-b border-ink font-medium text-ink">
-              Say hi
-            </a>
-          </p>
-          </div>
-          <div className="h-px w-16 bg-line" aria-hidden />
-          <EmailSignup className="w-full text-left" />
-        </div>
-      </aside>
 
       <Footer />
     </div>
