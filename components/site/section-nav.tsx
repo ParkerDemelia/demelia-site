@@ -52,7 +52,7 @@ export function SectionNav({ sections }: { sections: { id: string; label: string
                 href={`#${id}`}
                 onClick={() => setActive(id)}
                 aria-current={on ? "true" : undefined}
-                className={`flex items-center gap-2 ${on ? "font-bold text-ink" : "font-medium text-faint hover:text-subtle"}`}
+                className={`flex items-center gap-2 ${on ? "font-bold text-ink" : "font-medium text-quiet hover:text-subtle"}`}
               >
                 <span className={`size-1.5 rounded-full ${on ? "bg-gold" : ""}`} />
                 {label}

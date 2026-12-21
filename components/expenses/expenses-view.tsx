@@ -349,7 +349,7 @@ export function ExpensesView({ trips }: { trips: Trip[] }) {
                     title={`${formatDateFull(trip.start)} – ${formatDateFull(trip.end)}`}
                     className={pill(active)}
                   >
-                    {trip.label} <span className={active ? "opacity-60" : "text-faint"}>{trip.when}</span>
+                    {trip.label} <span className={active ? "opacity-60" : "text-quiet"}>{trip.when}</span>
                   </button>
                 )
               })}
@@ -415,7 +415,7 @@ export function ExpensesView({ trips }: { trips: Trip[] }) {
                     <tr key={`day-${g.date}`} className="border-b border-hairline">
                       <td colSpan={3} className="px-4 pb-1.5 pt-5 text-[11px] font-semibold uppercase tracking-[0.15em] text-quiet">
                         {dayHeading(g.date)}
-                        {g.places.length > 0 && <span className="font-normal normal-case tracking-normal text-faint"> · {g.places.join(", ")}</span>}
+                        {g.places.length > 0 && <span className="font-normal normal-case tracking-normal text-quiet"> · {g.places.join(", ")}</span>}
                       </td>
                       <td className="px-4 pb-1.5 pt-5 text-right text-[12px] tabular-nums">
                         <SignedAmount value={g.net} />
@@ -485,7 +485,7 @@ export function ExpensesView({ trips }: { trips: Trip[] }) {
                   <div className="flex items-baseline justify-between gap-3 border-b border-hairline px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-quiet">
                     <span className="truncate">
                       {dayHeading(g.date)}
-                      {g.places.length > 0 && <span className="font-normal normal-case tracking-normal text-faint"> · {g.places.join(", ")}</span>}
+                      {g.places.length > 0 && <span className="font-normal normal-case tracking-normal text-quiet"> · {g.places.join(", ")}</span>}
                     </span>
                     <span className="shrink-0 text-[12px] tracking-normal tabular-nums">
                       <SignedAmount value={g.net} />
@@ -516,7 +516,7 @@ export function ExpensesView({ trips }: { trips: Trip[] }) {
                               {g.date === null && exp.location && ` · ${exp.location}`}
                             </span>
                           )}
-                          {exp.notes && <span className="block text-faint">{exp.notes}</span>}
+                          {exp.notes && <span className="block text-quiet">{exp.notes}</span>}
                         </div>
                       )}
                     </li>

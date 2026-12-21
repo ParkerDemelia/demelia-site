@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, Play } from "lucide-react"
 export type Video = { key: string; href: string; thumbnail: string; title: string; meta?: string }
 
 // A YouTube thumbnail with a play badge, the title and one quiet line under it. Opens on YouTube.
-function VideoCard({ href, thumbnail, title, meta }: Video) {
+export function VideoCard({ href, thumbnail, title, meta }: Omit<Video, "key">) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="group block min-w-0">
       <div className="relative overflow-hidden rounded-xl bg-tint">
@@ -17,7 +17,7 @@ function VideoCard({ href, thumbnail, title, meta }: Video) {
         </span>
       </div>
       <p className="m-0 mt-3 text-[16px] font-medium leading-snug text-ink group-hover:text-subtle">{title}</p>
-      {meta && <p className="m-0 mt-1 text-[13px] text-faint">{meta}</p>}
+      {meta && <p className="m-0 mt-1 text-[13px] text-quiet">{meta}</p>}
     </a>
   )
 }
@@ -46,8 +46,8 @@ export function VideoCarousel({ videos, label }: { videos: Video[]; label: strin
         aria-label={label}
         className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
-        {videos.map((v) => (
-          <div key={v.key} className="w-[82%] flex-none snap-start sm:w-[calc((100%-2rem)/3)]">
+        {videos.map(({ key, ...v }) => (
+          <div key={key} className="w-[82%] flex-none snap-start sm:w-[calc((100%-2rem)/3)]">
             <VideoCard {...v} />
           </div>
         ))}

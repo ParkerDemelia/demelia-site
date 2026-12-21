@@ -6,6 +6,7 @@ import { Header } from "@/components/site/header"
 import { Footer } from "@/components/site/footer"
 import { PdMark } from "@/components/site/pd-mark"
 import { ContactForm } from "@/components/site/contact-form"
+import { PageHeader } from "@/components/site/page-header"
 import { Placeholder, SectionTitle } from "@/components/site/section-title"
 
 export const metadata = { title: "Work — Parker Demelia" }
@@ -26,17 +27,14 @@ export default function WorkPage() {
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
       <Header active="Work" />
 
-      <main className="relative mx-auto max-w-[1120px] px-4 pb-20 pt-10 sm:px-10">
+      <main className="relative mx-auto max-w-[1120px] px-4 pb-20 pt-6 sm:px-10">
         <div aria-hidden="true" className="pointer-events-none absolute right-10 top-6 hidden sm:block">
           <PdMark width={200} opacity={0.06} />
         </div>
 
-        <div className="relative">
-          <SectionTitle as="h1">Work</SectionTitle>
-          <p className="mt-2 max-w-[520px] text-[15px] text-quiet">
-            Websites, photo and video for small businesses. Built for owners who want something that looks good and is easy to keep up to date.
-          </p>
-        </div>
+        <PageHeader label="Work" title="Websites, photo and video">
+          For small businesses. Built for owners who want something that looks good and is easy to keep up to date.
+        </PageHeader>
 
         <section aria-label="Clients" className="relative mt-10 flex flex-col gap-4">
           {clients.map((c) => (
@@ -121,7 +119,7 @@ export default function WorkPage() {
                   href={`/work/${encodeURIComponent(s.slug)}`}
                   className="group flex flex-col gap-1.5 rounded-xl border border-line p-5 hover:border-rule"
                 >
-                  {s.date && <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-faint">{monthLabel(s.date)}</span>}
+                  {s.date && <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-quiet">{monthLabel(s.date)}</span>}
                   <h3 className="m-0 text-[15px] font-semibold first-letter:uppercase">{s.title}</h3>
                   {s.summary && <p className="m-0 text-[13px] text-quiet first-letter:uppercase">{s.summary}</p>}
                   <span className="mt-auto pt-2 text-[13px] font-medium text-ink group-hover:text-subtle">Read →</span>

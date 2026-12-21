@@ -3,7 +3,7 @@ import { Header } from "@/components/site/header"
 import { Footer } from "@/components/site/footer"
 import { ArchiveList } from "@/components/site/archive-list"
 import { EmailSignup } from "@/components/site/email-signup"
-import { SectionTitle } from "@/components/site/section-title"
+import { PageHeader } from "@/components/site/page-header"
 
 export const metadata = { title: "Archive — Parker Demelia" }
 
@@ -15,16 +15,19 @@ export default async function ArchivePage() {
 
   return (
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
-      <Header active="Archive" />
+      <Header />
 
-      <main className="mx-auto max-w-[760px] px-4 pb-16 pt-10 sm:px-10">
-        <SectionTitle as="h1">Archive</SectionTitle>
-        <p className="mt-2 text-[15px] text-quiet">Everything I&apos;ve made: writing, videos, episodes and projects, newest first.</p>
+      <main className="mx-auto max-w-[1120px] px-4 pb-16 pt-6 sm:px-10">
+        <PageHeader label="Archive" title="Everything, newest first">
+          Writing, videos, episodes and projects.
+        </PageHeader>
 
-        <ArchiveList items={items} />
+        <div className="max-w-[760px]">
+          <ArchiveList items={items} />
 
-        <div className="mt-10 rounded-xl border border-line bg-wash p-6">
-          <EmailSignup className="max-w-none" />
+          <div className="mt-10 rounded-xl border border-line bg-wash p-6">
+            <EmailSignup className="max-w-none" />
+          </div>
         </div>
       </main>
 

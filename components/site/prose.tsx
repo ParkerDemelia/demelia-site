@@ -62,7 +62,7 @@ export function Prose({
               <span className="mx-auto my-8 block" style={width ? { maxWidth: width } : undefined}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt={caption ?? ""} loading="lazy" className="block w-full rounded-xl border border-line" />
-                {caption && <span className="mt-2 block text-center text-[12px] text-faint">{caption}</span>}
+                {caption && <span className="mt-2 block text-center text-[12px] text-quiet">{caption}</span>}
               </span>
             )
           },

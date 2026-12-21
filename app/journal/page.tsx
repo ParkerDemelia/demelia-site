@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { Header } from "@/components/site/header"
 import { Footer } from "@/components/site/footer"
 import { EmailSignup } from "@/components/site/email-signup"
-import { SectionTitle } from "@/components/site/section-title"
+import { PageHeader } from "@/components/site/page-header"
 import { ReadingArticle } from "@/components/reading/article"
 import { postTags } from "@/components/reading/post-page"
 import { countPosts, listPosts, postHref } from "@/lib/journal"
@@ -37,13 +37,14 @@ export default async function JournalPage({ searchParams }: { searchParams: { pa
     <div className="site min-h-screen bg-white font-sans text-sm leading-[1.55]">
       <Header active="Journal" />
 
-      <main className="mx-auto max-w-[760px] px-4 pb-16 pt-10 sm:px-10">
-        <SectionTitle as="h1">Journal</SectionTitle>
-        <p className="mt-2 text-[15px] text-quiet">Short fiction on the shelf, then notes from the road and from home, essays and the odd poem, newest first.</p>
+      <main className="mx-auto max-w-[760px] px-4 pb-16 pt-6 sm:px-10">
+        <PageHeader label="Journal" title="Notes from the road">
+          Short fiction on the shelf, then notes from the road and from home, essays and the odd poem, newest first.
+        </PageHeader>
 
         {books.length > 0 && (
           <section id="shelf" aria-labelledby="shelf-title" className="mt-10 scroll-mt-6">
-            <h2 id="shelf-title" className="m-0 text-[11px] font-semibold uppercase tracking-[0.3em] text-faint">
+            <h2 id="shelf-title" className="m-0 text-[11px] font-semibold uppercase tracking-[0.3em] text-quiet">
               The shelf · short fiction
             </h2>
             <div className="mt-3">
@@ -80,7 +81,7 @@ export default async function JournalPage({ searchParams }: { searchParams: { pa
             ) : (
               <span />
             )}
-            <span className="text-xs text-faint">
+            <span className="text-xs text-quiet">
               Page {page} of {pages}
             </span>
             {page < pages ? (
