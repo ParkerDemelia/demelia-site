@@ -3,7 +3,7 @@ import { join } from "path"
 import matter from "gray-matter"
 import { resolveMedia } from "./vault"
 
-// Client projects for /work and the home page's Freelance section: one file per client in
+// Client projects for /work and the home page's Work card: one file per client in
 // content/clients/<name>.md (see content/clients/_README.md). Files starting with "_" are ignored.
 const DIR = join(process.cwd(), "content", "clients")
 

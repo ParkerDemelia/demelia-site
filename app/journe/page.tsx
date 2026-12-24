@@ -23,7 +23,7 @@ export const revalidate = 3600
 //   content/journe.md  the story: intro, then dated entries ("10/8-10/9 FIRST CAMP @ Fryeburg, ME"),
 //                      %%site photo.jpg|stamp caption%% photos, {miles: 80} {nights: 2} {spent: 267.68}, %%camera roll%% at the bottom
 //   content/build.md   the build: power map, one card per "## System" (jobs + parts), "Came with it", "Someday" (shown as Goals)
-// The home page's JOURNE section shows the same numbers and links here.
+// /travel's JOURNE card shows the same numbers and links here.
 
 const usd = (n: number, cents = false) =>
   `$${n.toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 })}`
@@ -73,11 +73,11 @@ export default async function JournePage() {
 
   return (
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
-      <Header />
+      <Header active="Travel" />
 
       <PhotoViewer>
       <main className="mx-auto max-w-[880px] px-4 pb-16 pt-6 sm:px-10">
-        <PageHeader label="JOURNE" title={journe.van ?? "The van"} back="/#travel">
+        <PageHeader label="JOURNE" title={journe.van ?? "The van"} back="/travel" backLabel="Travel">
           Buying a van sight unseen, tearing it apart, and building it into somewhere to live and work on the road.
         </PageHeader>
 
@@ -86,7 +86,7 @@ export default async function JournePage() {
           <img src={cover.src} alt={cover.caption ?? "The van"} className="mt-8 block aspect-[3/2] w-full rounded-2xl border border-line object-cover object-[center_72%]" />
         )}
 
-        {/* All in: the van plus everything since (same numbers as the home page's "Spent so far") */}
+        {/* All in: the van plus everything since (same total as /travel) */}
         <div className="mt-6 flex flex-wrap items-end gap-x-10 gap-y-5 rounded-xl border border-line p-5">
           <div>
             <h2 className="m-0 text-[13px] font-medium text-quiet">All in</h2>

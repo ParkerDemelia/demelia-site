@@ -3,7 +3,7 @@ import { join } from "path"
 import matter from "gray-matter"
 import { resolveMedia } from "./vault"
 
-// The home page's Backpacking section: frontmatter in content/backpacking.md.
+// /travel's Backpacking section (its first photo is the home page's Travel card): frontmatter in content/backpacking.md.
 const PATH = join(process.cwd(), "content", "backpacking.md")
 
 export type Backpacking = {

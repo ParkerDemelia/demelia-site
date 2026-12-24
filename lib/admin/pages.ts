@@ -24,10 +24,11 @@ export function pageUrl(path: string) {
   const name = path.replace(/^content\//, "").replace(/\.md$/, "")
   const top: Record<string, string> = {
     about: "/",
-    backpacking: "/#travel",
+    backpacking: "/travel",
+    currently: "/",
+    "writing-dump": "/journal/writing-dump",
     build: "/journe#build",
     gear: "/gear",
-    hits: "/media",
     journe: "/journe",
     podcast: "/audio",
     travel: "/travel",

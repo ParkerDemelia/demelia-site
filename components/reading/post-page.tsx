@@ -28,7 +28,7 @@ export function postMetadata(post: PublicPost): Metadata {
   }
 }
 
-// One journal entry or shelf story: the reading view, then older/newer of the same kind and the signup.
+// One journal entry or shelf story: the reading view, then older/newer and the signup.
 // Unlisted posts don't point to the rest of the journal
 export const postNeighbours = (post: PublicPost) =>
   post.status === "unlisted" ? Promise.resolve({ older: undefined, newer: undefined }) : neighbours(post)

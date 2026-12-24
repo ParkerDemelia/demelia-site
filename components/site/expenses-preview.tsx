@@ -29,7 +29,7 @@ export async function ExpensesPreview() {
     .slice(0, 6)
 
   return (
-    <div className="my-10 overflow-hidden rounded-xl border border-line">
+    <div className="mt-5 overflow-hidden rounded-xl border border-line">
       <div className="p-5 sm:p-6">
         <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.25em] text-quiet">Every dollar, 2026</p>
         <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">

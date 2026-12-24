@@ -1,23 +1,78 @@
+import type { Metadata } from "next"
 import Link from "next/link"
-import { getClients } from "@/lib/clients"
+import { getClients, type Client } from "@/lib/clients"
 import { findCaseStudy, getCaseStudies } from "@/lib/work"
-import { monthLabel } from "@/lib/posts"
 import { Header } from "@/components/site/header"
 import { Footer } from "@/components/site/footer"
-import { PdMark } from "@/components/site/pd-mark"
 import { ContactForm } from "@/components/site/contact-form"
-import { PageHeader } from "@/components/site/page-header"
 import { Placeholder, SectionTitle } from "@/components/site/section-title"
+import { eyebrow } from "@/components/site/site-config"
 
-export const metadata = { title: "Work — Parker Demelia" }
+export const metadata: Metadata = {
+  title: "Web design — Parker Demelia",
+  description: "Websites for small businesses, designed, built and looked after by Parker Demelia.",
+}
 
-// Client projects: content/clients/<name>.md (see content/clients/_README.md).
-// Case studies still live at /work/<slug> from content/work/.
+// The portfolio for prospective clients: the pitch, the work, what I do, the contact form.
+// Projects are content/clients/<name>.md (see _README.md there); `order: 1` gets the full-width spot.
+// Case studies (content/work/) show here only when they belong to one of these; the rest are on /archive.
 const SERVICES = [
   { title: "Websites", note: "Design and build, from one-page menus to full booking sites." },
   { title: "Upkeep", note: "Monthly updates, hosting and fixes so you never have to touch it." },
   { title: "Photo + video", note: "Shoots for your site and socials." },
 ]
+
+const solid = "flex h-11 items-center rounded-lg bg-ink px-5 text-[14px] font-medium text-white hover:bg-ink-soft"
+const outline = "flex h-11 items-center rounded-lg border border-line px-5 text-[14px] font-medium text-ink hover:bg-tint"
+
+function Project({ client: c, study, featured }: { client: Client; study?: string; featured: boolean }) {
+  const shot = c.image ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={c.image}
+      alt={`${c.name} website`}
+      loading={featured ? undefined : "lazy"}
+      className="block aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.015] motion-reduce:transform-none"
+    />
+  ) : (
+    <Placeholder label="Site screenshot" className="aspect-[16/10] bg-wash" />
+  )
+  const frame = "group block overflow-hidden rounded-2xl border border-line bg-wash"
+
+  return (
+    <article className={featured ? "sm:col-span-2" : ""}>
+      {c.url ? (
+        // the name below is the link people read; this one is the same link on the picture
+        <a href={c.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className={frame}>
+          {shot}
+        </a>
+      ) : (
+        <div className={frame}>{shot}</div>
+      )}
+      <div className={`mt-4 flex flex-col gap-1.5 ${featured ? "sm:flex-row sm:justify-between sm:gap-10" : ""}`}>
+        <div className="flex-none">
+          <h3 className={`m-0 font-semibold tracking-[-0.01em] text-ink ${featured ? "text-2xl" : "text-lg"}`}>{c.name}</h3>
+          <p className="m-0 mt-0.5 text-[13px] text-quiet">{[c.kind, c.location].filter(Boolean).join(" · ")}</p>
+        </div>
+        <div className={featured ? "max-w-[520px]" : ""}>
+          {c.summary && <p className="m-0 text-[15px] leading-relaxed text-subtle">{c.summary}</p>}
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] font-medium">
+            {c.url && (
+              <a href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${c.name}`} className="text-ink hover:text-subtle">
+                Visit site ↗
+              </a>
+            )}
+            {study && (
+              <Link href={study} className="text-ink hover:text-subtle">
+                Read how it got built →
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  )
+}
 
 export default function WorkPage() {
   const clients = getClients()
@@ -27,107 +82,54 @@ export default function WorkPage() {
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
       <Header active="Work" />
 
-      <main className="relative mx-auto max-w-[1120px] px-4 pb-20 pt-6 sm:px-10">
-        <div aria-hidden="true" className="pointer-events-none absolute right-10 top-6 hidden sm:block">
-          <PdMark width={200} opacity={0.06} />
-        </div>
-
-        <PageHeader label="Work" title="Websites, photo and video">
-          For small businesses. Built for owners who want something that looks good and is easy to keep up to date.
-        </PageHeader>
-
-        <section aria-label="Clients" className="relative mt-10 flex flex-col gap-4">
-          {clients.map((c) => (
-            <article key={c.slug} className="flex flex-wrap gap-6 rounded-xl border border-line bg-white p-4">
-              {c.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={c.image}
-                  alt={`${c.name} website`}
-                  loading="lazy"
-                  className="aspect-[16/10] min-w-0 flex-[1_1_360px] rounded-lg bg-wash object-cover object-top"
-                />
-              ) : (
-                <Placeholder label="Site screenshot" className="aspect-[16/10] min-w-0 flex-[1_1_360px] rounded-lg bg-wash" />
-              )}
-              <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 py-2 pr-2">
-                {c.location && <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.25em] text-quiet">{c.location}</p>}
-                <h2 className="m-0 text-xl font-semibold tracking-[-0.01em]">{c.name}</h2>
-                {c.summary && <p className="m-0 text-subtle">{c.summary}</p>}
-                {c.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 text-xs">
-                    {c.tags.map((t) => (
-                      <span key={t} className="rounded-md bg-tint px-2 py-0.5">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {(() => {
-                  const study = findCaseStudy({ name: c.name, link: c.url }, studies)
-                  if (!c.url && !study) return null
-                  return (
-                    <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-[13px]">
-                      {study && (
-                        <Link
-                          href={`/work/${encodeURIComponent(study.slug)}`}
-                          className="flex h-8 items-center rounded-lg bg-ink px-3 font-medium text-white hover:bg-ink-soft"
-                        >
-                          Read case study
-                        </Link>
-                      )}
-                      {c.url && (
-                        <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-quiet hover:text-ink">
-                          Visit site →
-                        </a>
-                      )}
-                    </div>
-                  )
-                })()}
-              </div>
-            </article>
-          ))}
+      <main className="mx-auto max-w-[1120px] px-4 pb-20 sm:px-10">
+        <section className="pb-14 pt-12 sm:pb-20 sm:pt-20">
+          <p className={`m-0 text-[11px] text-quiet ${eyebrow}`}>Web design</p>
+          <h1 className="mt-4 max-w-[820px] text-balance text-[clamp(38px,6.5vw,68px)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">
+            Websites for small businesses.
+          </h1>
+          <p className="mt-5 max-w-[560px] text-[18px] leading-relaxed text-subtle">
+            From simple landing pages to on-screen menus to a backend CMS, I handle it.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-2.5">
+            <a href="#hire" className={solid}>
+              Start a project
+            </a>
+            <a href="#projects" className={outline}>
+              See the work
+            </a>
+          </div>
         </section>
 
-        <section aria-labelledby="services" className="mt-16 border-t border-line pt-10">
+        <section id="projects" aria-label="Projects" className="grid scroll-mt-6 grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2">
+          <h2 className="sr-only">Projects</h2>
+          {clients.map((c, i) => {
+            const study = findCaseStudy({ name: c.name, link: c.url }, studies)
+            return <Project key={c.slug} client={c} featured={i === 0} study={study && `/work/${encodeURIComponent(study.slug)}`} />
+          })}
+        </section>
+
+        <section aria-labelledby="services" className="mt-20 border-t border-line pt-10">
           <SectionTitle id="services">What I do</SectionTitle>
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-3">
             {SERVICES.map((s) => (
-              <div key={s.title} className="rounded-xl border border-line p-5">
-                <h3 className="m-0 text-[15px] font-semibold">{s.title}</h3>
-                <p className="mt-1.5 text-[13px] text-quiet">{s.note}</p>
+              <div key={s.title}>
+                <h3 className="m-0 text-lg font-semibold tracking-[-0.01em]">{s.title}</h3>
+                <p className="mt-1.5 max-w-[320px] text-[15px] leading-relaxed text-subtle">{s.note}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section id="hire" aria-labelledby="hire-title" className="mt-16 flex scroll-mt-6 flex-wrap gap-10 border-t border-line pt-10">
-          <div className="flex-[1_1_240px]">
-            <SectionTitle id="hire-title">Hire me</SectionTitle>
-            <p className="mt-2 text-quiet">Tell me what you&apos;re building. I&apos;ll get back to you within a couple of days.</p>
+        <section id="hire" aria-labelledby="hire-title" className="mt-20 flex scroll-mt-6 flex-wrap gap-10 border-t border-line pt-10">
+          <div className="flex-[1_1_280px]">
+            <h2 id="hire-title" className="m-0 text-[30px] font-semibold leading-tight tracking-[-0.02em]">
+              Tell me what you&apos;re building.
+            </h2>
+            <p className="mt-3 text-[15px] text-subtle">I&apos;ll get back to you within a couple of days.</p>
           </div>
           <ContactForm />
         </section>
-        {studies.length > 0 && (
-          <section aria-labelledby="case-studies" className="mt-16 border-t border-line pt-10">
-            <SectionTitle id="case-studies">Case studies</SectionTitle>
-            <p className="mt-2 text-quiet">How some of it got built, start to finish.</p>
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {studies.map((s) => (
-                <Link
-                  key={s.slug}
-                  href={`/work/${encodeURIComponent(s.slug)}`}
-                  className="group flex flex-col gap-1.5 rounded-xl border border-line p-5 hover:border-rule"
-                >
-                  {s.date && <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-quiet">{monthLabel(s.date)}</span>}
-                  <h3 className="m-0 text-[15px] font-semibold first-letter:uppercase">{s.title}</h3>
-                  {s.summary && <p className="m-0 text-[13px] text-quiet first-letter:uppercase">{s.summary}</p>}
-                  <span className="mt-auto pt-2 text-[13px] font-medium text-ink group-hover:text-subtle">Read →</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
       </main>
 
       <Footer />

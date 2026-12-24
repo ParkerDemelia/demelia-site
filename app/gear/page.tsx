@@ -18,10 +18,10 @@ export default function GearPage() {
 
   return (
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
-      <Header />
+      <Header active="Travel" />
 
       <main className="mx-auto max-w-[1120px] px-4 pb-16 pt-6 sm:px-10">
-        <PageHeader label="Gear" title="What I carry">
+        <PageHeader label="Gear" title="What I carry" back="/travel" backLabel="Travel">
           The travel and tech gear I actually use, and would buy again.
         </PageHeader>
 
