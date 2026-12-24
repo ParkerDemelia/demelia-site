@@ -51,23 +51,6 @@ export function listPosts(kinds: PostKind[], opts: JournalFilter & { limit?: num
   )
 }
 
-export function countPosts(kind: PostKind, opts: JournalFilter = {}) {
-  return safe(async () => {
-    const [row] = await db()
-      .select({ n: sql<number>`count(*)::int` })
-      .from(posts)
-      .where(
-        and(
-          listed(),
-          eq(posts.kind, kind),
-          opts.label ? sql`${opts.label} = any(${posts.labels})` : undefined,
-          opts.series ? eq(posts.series, opts.series) : undefined,
-        ),
-      )
-    return row?.n ?? 0
-  }, 0)
-}
-
 // The labels and series in use on listed journal entries, for the filter row
 export function journalTopics() {
   return safe(async () => {
@@ -95,10 +78,10 @@ export async function findAnyKind(slug: string) {
   return post
 }
 
-// The listed neighbours of a post of the same kind: older is the one you'd read next going down the journal
+// The listed neighbours of a post, journal and fiction together: older is the one you'd read next going down the journal
 export async function neighbours(post: PublicPost) {
   if (!post.publishedAt) return { older: undefined, newer: undefined }
-  const base = and(listed(), eq(posts.kind, post.kind))
+  const base = listed()
   const pick = { title: posts.title, slug: posts.slug, kind: posts.kind }
   const [[older], [newer]] = await Promise.all([
     db().select(pick).from(posts).where(and(base, lt(posts.publishedAt, post.publishedAt))).orderBy(desc(posts.publishedAt)).limit(1),

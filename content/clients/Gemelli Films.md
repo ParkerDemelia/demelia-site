@@ -4,7 +4,7 @@ location: Film studio
 url: https://gemellifilm.vercel.app
 tags: [Website, CMS]
 image: /work/gemelli-films.webp
-order: 4
+order: 3
 ---
 
-Full production catalog and CMS for a film studio.
+The studio's full catalog of films and series, with trailers, awards and what's shooting now, plus a CMS to keep it current.

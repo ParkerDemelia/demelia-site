@@ -12,10 +12,10 @@ export const metadata = { title: "Expenses — Parker Demelia" }
 export default function ExpensesPage() {
   return (
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
-      <Header />
+      <Header active="Travel" />
 
       <main className="mx-auto max-w-[1120px] px-4 pb-16 pt-6 sm:px-10">
-        <PageHeader label="Expenses" title="2026, every dollar">
+        <PageHeader label="Expenses" title="2026, every dollar" back="/travel" backLabel="Travel">
           Everything I&apos;ve spent and earned this year, logged the day it happened.{" "}
           <Link href="/work/simple%20budget%20tracker" className="font-medium text-ink underline decoration-rule underline-offset-[3px] hover:decoration-ink">
             How I track it

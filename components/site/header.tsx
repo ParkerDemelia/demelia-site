@@ -4,8 +4,8 @@ import { eyebrow } from "./site-config"
 
 const NAV = [
   { label: "Work", href: "/work" },
+  { label: "Travel", href: "/travel" },
   { label: "Journal", href: "/journal" },
-  { label: "Media", href: "/media" },
 ] as const
 
 export function Header({ active }: { active?: (typeof NAV)[number]["label"] }) {
@@ -15,7 +15,7 @@ export function Header({ active }: { active?: (typeof NAV)[number]["label"] }) {
         <PdMark width={22} />
         Parker Demelia
       </Link>
-      <nav aria-label="Primary" className="flex gap-6 text-sm text-subtle">
+      <nav aria-label="Primary" className="flex gap-5 text-sm sm:gap-6 text-subtle">
         {NAV.map((n) => (
           <Link
             key={n.href}

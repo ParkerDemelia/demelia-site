@@ -2,7 +2,7 @@ import { getJourne } from "./journe"
 import { getNotionExpenses } from "./notion-expenses"
 import { isRunningCost, isVanExpense, net } from "./van-expenses"
 
-// "Spent so far" on the home page's JOURNE card: the van itself (price in content/journe.md) plus
+// "Spent so far" on /travel's JOURNE card: the van itself (price in content/journe.md) plus
 // the Notion rows tagged "van", minus running costs (gas, food, the Starlink bill) like /build does.
 // Without NOTION_API_KEY the van price is the only line and the others come back null (shown as "—").
 export type VanSpend = {

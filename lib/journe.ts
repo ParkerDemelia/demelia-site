@@ -36,7 +36,7 @@ export type Journe = {
   totalMiles: number
   totalNights: number // every entry's {nights: N}: nights slept in the van
   gallery: Media[]
-  // the home page's JOURNE card: `home:` in the frontmatter, "file|caption" each; the first is the big photo
+  // /travel's JOURNE card: `home:` in the frontmatter, "file|caption" each; the first is the big photo
   home: Media[]
   intro: string
   entries: Entry[]

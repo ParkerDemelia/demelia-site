@@ -3,7 +3,7 @@ van: 1997 Ford E350 Club Wagon
 bought: 2026-07-18
 price: 2000
 odometer_start: 108067
-# The JOURNE card on the home page: the first photo is the big one, the next three sit under it. "file|caption"
+# The JOURNE card on /travel uses the first photo. "file|caption"
 home:
   - plate.jpg|JOURNE
   - van.jpg|the van

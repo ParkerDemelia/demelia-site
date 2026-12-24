@@ -1,22 +1,7 @@
 ---
-title: How I travel
-summary: Slow, cheap, and mostly in Spanish. What I've figured out after a year on the road.
+title: i think i was born a wanderer...
+summary: i spent a few months in latin america, and then bought a 1997 Ford to hit the road
 ---
 
-%% Write your travel philosophies here. Normal markdown: ## headings, lists, ![[photo.jpeg|caption]] embeds.
-The expenses card (totals, spending by country, latest entries) shows up after the first section on its own:
-put the line {expenses} wherever you want it instead. Delete this note when you're done. %%
-
-## Go slow
-
-Draft: why I stay weeks in one place instead of days.
-
-{expenses}
-
-## Spend like you live there
-
-Draft: buses over flights, markets over restaurants, and logging every dollar so I know what a month actually costs.
-
-## Learn the language
-
-Draft: Spanish first, everything else follows.
+%% Anything written below this note shows on /travel under the header. Normal markdown: ## headings, lists, ![[photo.jpeg|caption]].
+The trip (photos, countries, dates) comes from backpacking.md, the van from journe.md, gear from gear.md, expenses from Notion. %%

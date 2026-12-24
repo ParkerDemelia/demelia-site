@@ -4,7 +4,7 @@ location: Education
 url: https://juegaespanol.com
 tags: [Web app]
 image: /work/juegaespanol.webp
-order: 5
+order: 6
 ---
 
-Spanish learning and classroom management platform.
+My own product: Spanish lessons, stories and games for beginners, with live class games for teachers.
