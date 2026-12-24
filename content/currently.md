@@ -3,5 +3,6 @@ To put a post on the home page, add a line with its title and address: - [my pos
 Delete every line to hide the section. %%
 
 - 1.27 - Mexico City
-- *On the Road* - Jack Kerouac | *Lost in Translation* - Sofia Coppola
+- *On the Road* - Jack Kerouac
+*Lost in Translation* - Sofia Coppola
 - [my writing exercise](/journal/writing-dump)
