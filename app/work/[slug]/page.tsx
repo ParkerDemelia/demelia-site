@@ -1,7 +1,7 @@
 import { existsSync } from "fs"
 import { join } from "path"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { getCaseStudies, getCaseStudy, getCaseStudySlugs } from "@/lib/work"
 import { resolveMedia, rewriteEmbeds } from "@/lib/vault"
@@ -41,6 +41,7 @@ const publicFile = (src?: string) => (src && existsSync(join(process.cwd(), "pub
 export default function CaseStudyPage({ params }: { params: { slug: string } }) {
   const study = getCaseStudy(decodeURIComponent(params.slug))
   if (!study) notFound()
+  if (decodeURIComponent(params.slug) !== study.slug) redirect(`/work/${study.slug}`)
 
   const body = rewriteEmbeds(study.content.trim())
   const logo = study.logo ? resolveMedia(study.logo) : null

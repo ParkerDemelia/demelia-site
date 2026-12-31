@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 
 // The portfolio for prospective clients: the pitch, the work, what I do, the contact form.
 // Projects are content/clients/<name>.md (see _README.md there); `order: 1` gets the full-width spot.
-// Case studies (content/work/) show here only when they belong to one of these; the rest are on /archive.
+// Case studies (content/work/) that belong to one of these link from its card; the rest are listed
+// under "Other things I've built", above the contact form (and on /archive).
 const SERVICES = [
   { title: "Websites", note: "Design and build, from one-page menus to full booking sites." },
   { title: "Upkeep", note: "Monthly updates, hosting and fixes so you never have to touch it." },
@@ -77,6 +78,8 @@ function Project({ client: c, study, featured }: { client: Client; study?: strin
 export default function WorkPage() {
   const clients = getClients()
   const studies = getCaseStudies()
+  const linked = new Set(clients.map((c) => findCaseStudy({ name: c.name, link: c.url }, studies)?.slug))
+  const builds = studies.filter((s) => !linked.has(s.slug))
 
   return (
     <div className="site min-h-screen font-sans text-sm leading-[1.55]">
@@ -120,6 +123,22 @@ export default function WorkPage() {
             ))}
           </div>
         </section>
+
+        {builds.length > 0 && (
+          <section aria-labelledby="builds" className="mt-20 border-t border-line pt-10">
+            <SectionTitle id="builds">Other things I&apos;ve built</SectionTitle>
+            <ul className="mt-4 max-w-[720px] list-none p-0">
+              {builds.map((s) => (
+                <li key={s.slug}>
+                  <Link href={`/work/${encodeURIComponent(s.slug)}`} className="group flex justify-between gap-4 border-b border-hairline py-3">
+                    <span className="text-[15px] font-medium text-ink first-letter:uppercase group-hover:text-subtle">{s.title}</span>
+                    {s.summary && <span className="truncate text-quiet first-letter:uppercase">{s.summary}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section id="hire" aria-labelledby="hire-title" className="mt-20 flex scroll-mt-6 flex-wrap gap-10 border-t border-line pt-10">
           <div className="flex-[1_1_280px]">
