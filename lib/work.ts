@@ -2,7 +2,8 @@ import { readdirSync, readFileSync, existsSync } from "fs"
 import { join } from "path"
 import matter from "gray-matter"
 
-// Case studies live in content/work/<slug>.md — the filename is the URL slug.
+// Case studies live in content/work/<name>.md — the URL slug is the filename lowercased,
+// with spaces and punctuation turned into dashes ("simple budget tracker.md" → /work/simple-budget-tracker).
 // Files starting with "_" (e.g. _template.md) are ignored.
 const WORK_DIR = join(process.cwd(), "content", "work")
 
@@ -28,8 +29,22 @@ function toDateString(value: unknown): string | undefined {
   return String(value)
 }
 
+const slugify = (name: string) =>
+  name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+
+// slug → filename (without .md)
+function files(): Map<string, string> {
+  if (!existsSync(WORK_DIR)) return new Map()
+  return new Map(
+    readdirSync(WORK_DIR)
+      .filter((f) => f.endsWith(".md") && !f.startsWith("_"))
+      .map((f) => f.replace(/\.md$/, ""))
+      .map((name) => [slugify(name), name] as const),
+  )
+}
+
 function parse(slug: string): CaseStudy {
-  const raw = readFileSync(join(WORK_DIR, `${slug}.md`), "utf-8")
+  const raw = readFileSync(join(WORK_DIR, `${files().get(slug)}.md`), "utf-8")
   const { data, content } = matter(raw)
   return {
     slug,
@@ -49,10 +64,7 @@ function parse(slug: string): CaseStudy {
 }
 
 export function getCaseStudySlugs(): string[] {
-  if (!existsSync(WORK_DIR)) return []
-  return readdirSync(WORK_DIR)
-    .filter((f) => f.endsWith(".md") && !f.startsWith("_"))
-    .map((f) => f.replace(/\.md$/, ""))
+  return Array.from(files().keys())
 }
 
 export function getCaseStudies(): CaseStudyMeta[] {
@@ -64,7 +76,8 @@ export function getCaseStudies(): CaseStudyMeta[] {
 }
 
 export function getCaseStudy(slug: string): CaseStudy | null {
-  if (!getCaseStudySlugs().includes(slug)) return null
+  if (!files().has(slug)) slug = slugify(slug) // old links like /work/simple%20budget%20tracker
+  if (!files().has(slug)) return null
   const study = parse(slug)
   return study.draft ? null : study
 }
